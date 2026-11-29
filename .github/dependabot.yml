@@ -1,0 +1,27 @@
+version: 2
+updates:
+  # The bundled renderers run inside the preview, so each upgrade gets its own PR
+  # and a privacy review (see SECURITY.md, "Upgrading bundled renderers").
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    labels: [dependencies]
+    groups:
+      # Build and test tooling never ships, so it is safe to batch.
+      dev-tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # Keep @types/vscode matched to engines.vscode; bump both together by hand.
+      - dependency-name: '@types/vscode'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: [dependencies]
+    groups:
+      actions:
+        patterns: ['*']
