@@ -1,0 +1,18 @@
+# Changelog
+
+## Unreleased
+
+- Renamed to **ApiSpecSeal**, with a new icon: an incognito seal balancing a `{ }` API spec. Settings and commands moved from `openapiPreview.*` to `apiSpecSeal.*`.
+- **Preview → source**: double-click (or right-click › Go to Source) an operation, schema or tag in Scalar, Swagger UI or Redoc to jump to its definition, following multi-file `$ref`s.
+- **OpenAPI outline view** in the Explorer, with colour-coded methods and cursor following.
+- **`$ref` go to definition, peek and hover**, across files.
+- Hover and go-to-definition apply the same file policy as the preview (workspace-only, YAML/JSON only, nothing remote).
+- CI on Linux, Windows and macOS against the oldest and newest supported VS Code; Dependabot.
+
+## 0.1.0
+
+- Initial release: Scalar, Swagger UI and Redoc renderers, fully offline.
+- Swagger 2.0, OpenAPI 3.0 / 3.1 / 3.2 in YAML and JSON, detected by content.
+- Live preview, multi-file `$ref` resolution with file watching.
+- Problems-panel diagnostics with exact source locations.
+- Strict CSP, no telemetry, workspace-only `$ref`s, Restricted Mode support.
