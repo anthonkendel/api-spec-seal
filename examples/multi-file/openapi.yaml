@@ -1,0 +1,132 @@
+openapi: 3.1.1
+info:
+  title: Bookshop API (multi-file, OpenAPI 3.1)
+  version: 2.3.0
+  summary: Demonstrates $refs across files, webhooks and 3.1 features.
+  description: |
+    Schemas live in `./schemas/*.yaml` and are inlined by the preview.
+    Edit `schemas/book.yaml`: the preview updates even though this file did not change.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:3000/v2
+tags:
+  - name: books
+  - name: authors
+paths:
+  /books:
+    get:
+      tags: [books]
+      summary: List books
+      operationId: listBooks
+      parameters:
+        - $ref: './schemas/common.yaml#/parameters/Limit'
+        - $ref: './schemas/common.yaml#/parameters/Cursor'
+        - name: genre
+          in: query
+          schema:
+            $ref: './schemas/book.yaml#/Genre'
+      responses:
+        '200':
+          description: A page of books
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: './schemas/book.yaml#/Book'
+                  nextCursor:
+                    type: [string, 'null']
+        default:
+          $ref: './schemas/common.yaml#/responses/Error'
+    post:
+      tags: [books]
+      summary: Create a book
+      operationId: createBook
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './schemas/book.yaml#/NewBook'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: './schemas/book.yaml#/Book'
+        default:
+          $ref: './schemas/common.yaml#/responses/Error'
+  /books/{isbn}:
+    parameters:
+      - name: isbn
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^(97[89])?\d{9}[\dX]$'
+    get:
+      tags: [books]
+      summary: Get a book by ISBN
+      operationId: getBook
+      responses:
+        '200':
+          description: The book
+          content:
+            application/json:
+              schema:
+                $ref: './schemas/book.yaml#/Book'
+        '404':
+          $ref: './schemas/common.yaml#/responses/Error'
+  /authors/{authorId}:
+    get:
+      tags: [authors]
+      summary: Get an author
+      operationId: getAuthor
+      parameters:
+        - name: authorId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The author
+          content:
+            application/json:
+              schema:
+                $ref: './schemas/author.yaml'
+webhooks:
+  bookPublished:
+    post:
+      summary: A new book was published
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: './schemas/book.yaml#/Book'
+      responses:
+        '204':
+          description: Acknowledged
+components:
+  # Shared schemas live in their own files. Double-click one in the preview (or Ctrl+click
+  # the $ref) to jump straight to its definition.
+  schemas:
+    Book:
+      $ref: './schemas/book.yaml#/Book'
+    Author:
+      $ref: './schemas/author.yaml'
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

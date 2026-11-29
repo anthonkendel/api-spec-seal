@@ -1,0 +1,41 @@
+# This file is intentionally broken: open it to see errors in the Problems panel
+# (Ctrl+Shift+M). Fix them one by one and watch the preview recover.
+openapi: 3.0.3
+info:
+  title: Broken API
+  # 'version' is required
+paths:
+  /items:
+    get:
+      summary: List items
+      operationId: listItems
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Item'
+    post:
+      summary: Create item
+      # duplicate operationId: must be unique
+      operationId: listItems
+      responses:
+        '201':
+          description: Created
+  /items/{id}:
+    get:
+      summary: Get item
+      # path parameter {id} is declared in the path but not defined here
+      responses:
+        '200':
+          description: OK
+components:
+  schemas:
+    Item:
+      type: object
+      properties:
+        id:
+          type: integer

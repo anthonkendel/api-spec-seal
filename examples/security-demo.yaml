@@ -1,0 +1,41 @@
+# Shows the privacy guarantees. None of these refs are fetched or read:
+#  - a remote $ref (network access is disabled)
+#  - a file outside the workspace
+#  - a non-YAML/JSON file
+# Each one is reported as a warning in the Problems panel, and the preview still renders.
+openapi: 3.1.0
+info:
+  title: Security demo
+  version: 1.0.0
+  description: |
+    This image is **blocked** unless `apiSpecSeal.allowRemoteImages` is enabled:
+
+    ![tracking pixel](https://example.com/pixel.png)
+paths:
+  /remote:
+    get:
+      responses:
+        '200':
+          description: Remote ref (blocked)
+          content:
+            application/json:
+              schema:
+                $ref: 'https://example.com/schemas/secret.yaml'
+  /outside:
+    get:
+      responses:
+        '200':
+          description: Outside-workspace ref (blocked)
+          content:
+            application/json:
+              schema:
+                $ref: '../../../../../../../../etc/hosts.yaml'
+  /not-yaml:
+    get:
+      responses:
+        '200':
+          description: Non-spec file type (blocked)
+          content:
+            text/plain:
+              schema:
+                $ref: '../README.md'

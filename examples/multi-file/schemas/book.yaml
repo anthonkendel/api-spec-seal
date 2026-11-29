@@ -1,0 +1,37 @@
+Genre:
+  type: string
+  enum: [fiction, non-fiction, poetry, technical]
+NewBook:
+  type: object
+  required: [title, isbn, authorId]
+  properties:
+    title:
+      type: string
+      examples: [The Pragmatic Programmer]
+    isbn:
+      type: string
+      examples: ['9780135957059']
+    authorId:
+      type: string
+      format: uuid
+    genre:
+      $ref: '#/Genre'
+    tags:
+      type: array
+      items:
+        type: string
+Book:
+  allOf:
+    - $ref: '#/NewBook'
+    - type: object
+      required: [createdAt]
+      properties:
+        author:
+          $ref: './author.yaml'
+        createdAt:
+          type: string
+          format: date-time
+        rating:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 5

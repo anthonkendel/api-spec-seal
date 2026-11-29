@@ -1,0 +1,41 @@
+openapi: 3.2.0
+info:
+  title: OpenAPI 3.2 sample
+  version: 1.0.0
+  description: |
+    OpenAPI 3.2 (released September 2025) adds the `QUERY` method, hierarchical tags,
+    `$self` and more. Renderer support varies: Scalar handles it best. Schema validation
+    is skipped for 3.2 until the validator supports it.
+tags:
+  - name: search
+    summary: Search
+  - name: search-advanced
+    summary: Advanced search
+    parent: search
+paths:
+  /search:
+    query:
+      tags: [search]
+      summary: Search with a request body (QUERY method)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                q:
+                  type: string
+      responses:
+        '200':
+          description: Results
+    get:
+      tags: [search-advanced]
+      summary: Simple search
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Results
