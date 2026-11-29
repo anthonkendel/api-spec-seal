@@ -1,0 +1,50 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  /* Webviews add default padding; renderers expect edge-to-edge. */
+  padding: 0 !important;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-editor-foreground);
+  font-family: var(--vscode-font-family);
+}
+
+/* Swagger UI and Redoc paint their own surfaces. */
+body[data-renderer='swagger-ui'],
+body[data-renderer='redoc'] {
+  background: #ffffff;
+}
+html[data-theme='dark'] body[data-renderer='swagger-ui'] {
+  background: #1b1b1b;
+}
+html[data-theme='dark'] body[data-renderer='redoc'] {
+  background: #1a1c21;
+}
+
+.loading {
+  padding: 2rem;
+  opacity: 0.7;
+  font-size: 13px;
+}
+
+#status {
+  position: sticky;
+  top: 0;
+  z-index: 10000;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-family: var(--vscode-font-family);
+  color: var(--vscode-inputValidation-errorForeground, var(--vscode-editor-foreground));
+  background: var(--vscode-inputValidation-errorBackground, #5a1d1d);
+  border-bottom: 1px solid var(--vscode-inputValidation-errorBorder, #be1100);
+  white-space: pre-wrap;
+}
+
+/* Swagger UI: hide the (disabled) validator badge and tighten the top. */
+.swagger-ui .wrapper {
+  max-width: none;
+}
