@@ -45,8 +45,11 @@ const tests: Array<[string, () => Promise<void>]> = [
   }],
   ['preview opens to the side', async () => {
     await vscode.commands.executeCommand('apiSpecSeal.showPreviewToSide');
-    const tab = await waitFor(() => previewTabs()[0], 'preview tab');
-    assert.match(tab.label, /petstore-openapi-3\.0\.yaml · Scalar/);
+    await waitFor(() => previewTabs()[0], 'preview tab');
+    // The title is set right after creation; the tab model picks it up asynchronously.
+    const label = /petstore-openapi-3\.0\.yaml · Scalar/;
+    await waitFor(() => previewTabs().some((t) => label.test(t.label)), 'preview tab title', 5000).catch(() => undefined);
+    assert.match(previewTabs()[0]?.label ?? '', label);
   }],
   ['every renderer actually draws inside the VS Code webview', async () => {
     // The most recently opened preview is the command target.
