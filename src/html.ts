@@ -96,7 +96,7 @@ export function buildHtml(inputs: HtmlInputs): string {
     <meta http-equiv="Content-Security-Policy" content="${csp}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="no-referrer">
-    <title>OpenAPI Preview</title>
+    <title>ApiSpecSeal Preview</title>
     ${styles}
   </head>
   <body data-renderer="${inputs.config.renderer}">

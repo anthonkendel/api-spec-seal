@@ -55,59 +55,59 @@
     "commands": [
       {
         "command": "apiSpecSeal.showPreview",
-        "title": "Open Preview",
-        "category": "OpenAPI",
+        "title": "Open OpenAPI Preview",
+        "category": "ApiSpecSeal",
         "icon": "$(open-preview)"
       },
       {
         "command": "apiSpecSeal.showPreviewToSide",
-        "title": "Open Preview to the Side",
-        "category": "OpenAPI",
+        "title": "Open OpenAPI Preview to the Side",
+        "category": "ApiSpecSeal",
         "icon": "$(open-preview)"
       },
       {
         "command": "apiSpecSeal.switchRenderer",
         "title": "Switch Preview Renderer…",
-        "category": "OpenAPI",
+        "category": "ApiSpecSeal",
         "icon": "$(layers)"
       },
       {
         "command": "apiSpecSeal.useScalar",
         "title": "Render with Scalar",
-        "category": "OpenAPI"
+        "category": "ApiSpecSeal"
       },
       {
         "command": "apiSpecSeal.useSwaggerUi",
         "title": "Render with Swagger UI",
-        "category": "OpenAPI"
+        "category": "ApiSpecSeal"
       },
       {
         "command": "apiSpecSeal.useRedoc",
         "title": "Render with Redoc",
-        "category": "OpenAPI"
+        "category": "ApiSpecSeal"
       },
       {
         "command": "apiSpecSeal.refresh",
         "title": "Refresh Preview",
-        "category": "OpenAPI",
+        "category": "ApiSpecSeal",
         "icon": "$(refresh)"
       },
       {
         "command": "apiSpecSeal.showSource",
         "title": "Show Source",
-        "category": "OpenAPI",
+        "category": "ApiSpecSeal",
         "icon": "$(go-to-file)"
       },
       {
         "command": "apiSpecSeal.validate",
-        "title": "Validate Specification",
-        "category": "OpenAPI",
+        "title": "Validate OpenAPI Spec",
+        "category": "ApiSpecSeal",
         "icon": "$(check-all)"
       },
       {
         "command": "apiSpecSeal.goToSource",
         "title": "Go to Source",
-        "category": "OpenAPI",
+        "category": "ApiSpecSeal",
         "icon": "$(go-to-file)"
       }
     ],
@@ -329,10 +329,10 @@
       "explorer": [
         {
           "id": "apiSpecSeal.outline",
-          "name": "OpenAPI",
+          "name": "ApiSpecSeal",
           "when": "apiSpecSeal.outlineAvailable",
           "icon": "media/preview-icon.svg",
-          "contextualTitle": "OpenAPI Outline"
+          "contextualTitle": "ApiSpecSeal Outline"
         }
       ]
     }

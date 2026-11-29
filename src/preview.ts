@@ -96,7 +96,7 @@ class Preview implements vscode.Disposable {
 
   async goToSource(anchors: string[]): Promise<boolean> {
     const found = anchors.length > 0 && (await this.navigator.revealAnchors(this.documentUri, anchors));
-    if (!found) vscode.window.setStatusBarMessage('$(info) OpenAPI: no source location for that part of the preview', 3000);
+    if (!found) vscode.window.setStatusBarMessage('$(info) ApiSpecSeal: no source location for that part of the preview', 3000);
     return found;
   }
 
@@ -195,7 +195,7 @@ export class PreviewManager implements vscode.Disposable, vscode.WebviewPanelSer
       existing.reveal(existing.panel.viewColumn ?? column);
       return;
     }
-    const panel = vscode.window.createWebviewPanel(VIEW_TYPE, 'OpenAPI Preview', { viewColumn: column, preserveFocus: toSide }, {
+    const panel = vscode.window.createWebviewPanel(VIEW_TYPE, 'ApiSpecSeal Preview', { viewColumn: column, preserveFocus: toSide }, {
       enableScripts: true,
       retainContextWhenHidden: true,
       enableFindWidget: true,

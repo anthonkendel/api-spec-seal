@@ -14,7 +14,7 @@ access unless you explicitly allow it.
 - **Multi-file specs**: local `$ref`s (`./schemas/pet.yaml#/Pet`) are resolved and watched, so editing a referenced file refreshes the preview.
 - **Problems panel integration**: YAML syntax errors, JSON-schema validation errors and semantic checks (duplicate `operationId`, undeclared path parameters, broken `$ref`s), each pointing at the exact line.
 - **Preview → source**: double-click an operation, schema or tag in the preview (or right-click › **Go to Source**) to jump to it in the editor. In multi-file specs it lands in the file that defines it. Works in all three renderers.
-- **OpenAPI outline** in the Explorer: info, servers, tags, paths with colour-coded methods, webhooks and components. Click to jump. The selection follows your cursor.
+- **Outline** in the Explorer (the **ApiSpecSeal** view): info, servers, tags, paths with colour-coded methods, webhooks and components. Click to jump. The selection follows your cursor.
 - **`$ref` navigation**: Ctrl+click (Cmd+click) or F12 on any `$ref` to go to its definition, including in other files. Hover a `$ref` to see the target inline.
 - **Follows your theme**: light, dark and high-contrast.
 - **Status bar**: spec version, operation count and problem count for the active file.
@@ -34,9 +34,9 @@ access unless you explicitly allow it.
 | Peek `$ref` definition | `Alt+F12` | `Option+F12` | on a `$ref` |
 
 The shortcuts only apply to OpenAPI files, so they don't conflict with the Markdown preview.
-Rebind them under **Preferences → Keyboard Shortcuts → "OpenAPI"**.
+Rebind them under **Preferences → Keyboard Shortcuts → "ApiSpecSeal"**.
 
-All commands are in the Command Palette under **OpenAPI:**, in the editor title bar, in
+All commands are in the Command Palette under **ApiSpecSeal:** (searching "OpenAPI" finds them too), in the editor title bar, in
 the editor's right-click menu and in the Explorer's right-click menu.
 
 ## Privacy & security

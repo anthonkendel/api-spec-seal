@@ -15,9 +15,9 @@ export function activate(context: vscode.ExtensionContext): void {
   const navigator = new Navigator();
   const previews = new PreviewManager(context, analyzer, navigator);
   const outline = new OutlineProvider(navigator);
-  const diagnostics = vscode.languages.createDiagnosticCollection('openapi');
+  const diagnostics = vscode.languages.createDiagnosticCollection('apiSpecSeal');
   const status = vscode.window.createStatusBarItem('apiSpecSeal.status', vscode.StatusBarAlignment.Right, 100);
-  status.name = 'OpenAPI';
+  status.name = 'ApiSpecSeal';
   context.subscriptions.push(
     analyzer,
     navigator,
@@ -128,7 +128,7 @@ export function activate(context: vscode.ExtensionContext): void {
       label: `${id === current ? '$(check) ' : ''}${RENDERERS[id].label}`,
       description: RENDERERS[id].description,
     }));
-    return (await vscode.window.showQuickPick(items, { title: 'OpenAPI Preview Renderer', placeHolder: 'Choose how to render the specification' }))?.id;
+    return (await vscode.window.showQuickPick(items, { title: 'ApiSpecSeal: Preview Renderer', placeHolder: 'Choose how to render the specification' }))?.id;
   };
 
   const register = (id: string, fn: (...args: any[]) => unknown) => context.subscriptions.push(vscode.commands.registerCommand(id, fn));
@@ -201,7 +201,7 @@ function toDiagnostics(document: vscode.TextDocument, problems: Problem[]): vsco
     const severity =
       p.severity === 'error' ? vscode.DiagnosticSeverity.Error : p.severity === 'warning' ? vscode.DiagnosticSeverity.Warning : vscode.DiagnosticSeverity.Information;
     const diagnostic = new vscode.Diagnostic(new vscode.Range(startPos, endPos), p.message, severity);
-    diagnostic.source = `openapi(${p.source})`;
+    diagnostic.source = `ApiSpecSeal(${p.source})`;
     return diagnostic;
   });
 }

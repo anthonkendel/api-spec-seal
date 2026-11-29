@@ -1,5 +1,5 @@
 /**
- * "OpenAPI" view in the Explorer: info, servers, tags, paths/operations, webhooks and
+ * "ApiSpecSeal" outline view in the Explorer: info, servers, tags, paths/operations, webhooks and
  * components of the active spec. Clicking an item jumps to the source; the selection
  * follows the cursor while the view is visible.
  */

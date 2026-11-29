@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Renamed to **ApiSpecSeal**, with a new icon: an incognito seal balancing a `{ }` API spec. Settings and commands moved from `openapiPreview.*` to `apiSpecSeal.*`.
+- Renamed to **ApiSpecSeal**, with a new icon: an incognito seal balancing a `{ }` API spec. Settings and commands moved from `openapiPreview.*` to `apiSpecSeal.*`, and commands, views and Problems entries are labelled ApiSpecSeal.
 - **Preview → source**: double-click (or right-click › Go to Source) an operation, schema or tag in Scalar, Swagger UI or Redoc to jump to its definition, following multi-file `$ref`s.
 - **OpenAPI outline view** in the Explorer, with colour-coded methods and cursor following.
 - **`$ref` go to definition, peek and hover**, across files.
