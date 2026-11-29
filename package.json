@@ -1,0 +1,365 @@
+{
+  "name": "api-spec-seal",
+  "displayName": "ApiSpecSeal: Private OpenAPI & Swagger Preview",
+  "description": "Your API specs stay sealed. A fully offline preview for OpenAPI & Swagger with Scalar, Swagger UI and Redoc: no telemetry, no network, source navigation built in.",
+  "version": "0.1.0",
+  "publisher": "your-publisher-id",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#0b1120",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Visualization",
+    "Linters"
+  ],
+  "keywords": [
+    "api",
+    "offline",
+    "openapi",
+    "preview",
+    "privacy",
+    "redoc",
+    "scalar",
+    "swagger"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:yaml",
+    "onLanguage:json",
+    "onLanguage:jsonc",
+    "onWebviewPanel:apiSpecSeal"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode, 'Try it out' requests and external $ref resolution are always disabled.",
+      "restrictedConfigurations": [
+        "apiSpecSeal.tryItOut.enabled",
+        "apiSpecSeal.tryItOut.allowedOrigins",
+        "apiSpecSeal.refs.resolveExternal",
+        "apiSpecSeal.refs.allowOutsideWorkspace"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "External $refs are only resolved for files on disk."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "apiSpecSeal.showPreview",
+        "title": "Open Preview",
+        "category": "OpenAPI",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "apiSpecSeal.showPreviewToSide",
+        "title": "Open Preview to the Side",
+        "category": "OpenAPI",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "apiSpecSeal.switchRenderer",
+        "title": "Switch Preview Renderer…",
+        "category": "OpenAPI",
+        "icon": "$(layers)"
+      },
+      {
+        "command": "apiSpecSeal.useScalar",
+        "title": "Render with Scalar",
+        "category": "OpenAPI"
+      },
+      {
+        "command": "apiSpecSeal.useSwaggerUi",
+        "title": "Render with Swagger UI",
+        "category": "OpenAPI"
+      },
+      {
+        "command": "apiSpecSeal.useRedoc",
+        "title": "Render with Redoc",
+        "category": "OpenAPI"
+      },
+      {
+        "command": "apiSpecSeal.refresh",
+        "title": "Refresh Preview",
+        "category": "OpenAPI",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "apiSpecSeal.showSource",
+        "title": "Show Source",
+        "category": "OpenAPI",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "apiSpecSeal.validate",
+        "title": "Validate Specification",
+        "category": "OpenAPI",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "apiSpecSeal.goToSource",
+        "title": "Go to Source",
+        "category": "OpenAPI",
+        "icon": "$(go-to-file)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "apiSpecSeal.showPreview",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "editorTextFocus && apiSpecSeal.isOpenApi"
+      },
+      {
+        "command": "apiSpecSeal.showPreviewToSide",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "editorTextFocus && apiSpecSeal.isOpenApi"
+      },
+      {
+        "command": "apiSpecSeal.switchRenderer",
+        "key": "ctrl+k r",
+        "mac": "cmd+k r",
+        "when": "activeWebviewPanelId == 'apiSpecSeal' || editorTextFocus && apiSpecSeal.isOpenApi"
+      },
+      {
+        "command": "apiSpecSeal.showSource",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "activeWebviewPanelId == 'apiSpecSeal'"
+      },
+      {
+        "command": "apiSpecSeal.refresh",
+        "key": "ctrl+r",
+        "mac": "cmd+r",
+        "when": "activeWebviewPanelId == 'apiSpecSeal'"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "apiSpecSeal.showPreviewToSide",
+          "when": "apiSpecSeal.isOpenApi && activeWebviewPanelId != 'apiSpecSeal'",
+          "group": "navigation"
+        },
+        {
+          "command": "apiSpecSeal.switchRenderer",
+          "when": "activeWebviewPanelId == 'apiSpecSeal'",
+          "group": "navigation@1"
+        },
+        {
+          "command": "apiSpecSeal.refresh",
+          "when": "activeWebviewPanelId == 'apiSpecSeal'",
+          "group": "navigation@2"
+        },
+        {
+          "command": "apiSpecSeal.showSource",
+          "when": "activeWebviewPanelId == 'apiSpecSeal'",
+          "group": "navigation@3"
+        },
+        {
+          "command": "apiSpecSeal.useScalar",
+          "when": "activeWebviewPanelId == 'apiSpecSeal'",
+          "group": "1_renderer@1"
+        },
+        {
+          "command": "apiSpecSeal.useSwaggerUi",
+          "when": "activeWebviewPanelId == 'apiSpecSeal'",
+          "group": "1_renderer@2"
+        },
+        {
+          "command": "apiSpecSeal.useRedoc",
+          "when": "activeWebviewPanelId == 'apiSpecSeal'",
+          "group": "1_renderer@3"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "apiSpecSeal.showPreviewToSide",
+          "when": "apiSpecSeal.isOpenApi",
+          "group": "navigation@90"
+        },
+        {
+          "command": "apiSpecSeal.validate",
+          "when": "apiSpecSeal.isOpenApi",
+          "group": "navigation@91"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "apiSpecSeal.showPreview",
+          "when": "resourceExtname =~ /^\\.(ya?ml|json)$/",
+          "group": "navigation@90"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "apiSpecSeal.showPreview",
+          "when": "apiSpecSeal.isOpenApi || activeWebviewPanelId == 'apiSpecSeal'"
+        },
+        {
+          "command": "apiSpecSeal.showPreviewToSide",
+          "when": "apiSpecSeal.isOpenApi"
+        },
+        {
+          "command": "apiSpecSeal.validate",
+          "when": "apiSpecSeal.isOpenApi"
+        },
+        {
+          "command": "apiSpecSeal.refresh",
+          "when": "activeWebviewPanelId == 'apiSpecSeal'"
+        },
+        {
+          "command": "apiSpecSeal.showSource",
+          "when": "activeWebviewPanelId == 'apiSpecSeal'"
+        },
+        {
+          "command": "apiSpecSeal.goToSource",
+          "when": "false"
+        }
+      ],
+      "webview/context": [
+        {
+          "command": "apiSpecSeal.goToSource",
+          "when": "webviewId == 'apiSpecSeal'",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "ApiSpecSeal",
+      "properties": {
+        "apiSpecSeal.defaultRenderer": {
+          "type": "string",
+          "enum": [
+            "scalar",
+            "swagger-ui",
+            "redoc"
+          ],
+          "enumDescriptions": [
+            "Scalar: modern three-column API reference",
+            "Swagger UI: the classic interactive explorer",
+            "Redoc: clean three-panel documentation"
+          ],
+          "default": "scalar",
+          "description": "Renderer used when opening a new preview."
+        },
+        "apiSpecSeal.theme": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "light",
+            "dark"
+          ],
+          "default": "auto",
+          "description": "Preview color theme. 'auto' follows the VS Code theme (fully supported by Scalar; Swagger UI and Redoc get a best-effort dark style)."
+        },
+        "apiSpecSeal.livePreview": {
+          "type": "boolean",
+          "default": true,
+          "description": "Update the preview as you type, without saving."
+        },
+        "apiSpecSeal.updateDelay": {
+          "type": "number",
+          "default": 300,
+          "minimum": 50,
+          "description": "Delay in milliseconds before the preview updates after an edit."
+        },
+        "apiSpecSeal.validation.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Report parse and schema validation errors in the Problems panel."
+        },
+        "apiSpecSeal.tryItOut.enabled": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Allow the preview to send real HTTP requests ('Try it out' / 'Test Request'). **Off by default.** When enabled, requests are still limited to `#apiSpecSeal.tryItOut.allowedOrigins#` by the webview Content Security Policy. Always off in untrusted workspaces."
+        },
+        "apiSpecSeal.tryItOut.allowedOrigins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "http://localhost:*",
+            "http://127.0.0.1:*"
+          ],
+          "markdownDescription": "Origins the preview may contact when `#apiSpecSeal.tryItOut.enabled#` is on, e.g. `https://api.staging.example.com`. Uses CSP source syntax."
+        },
+        "apiSpecSeal.refs.resolveExternal": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Resolve `$ref`s that point to other local files (e.g. `./schemas/pet.yaml`). Remote (`http`/`https`) refs are **never** fetched."
+        },
+        "apiSpecSeal.refs.allowOutsideWorkspace": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow local $refs to files outside the open workspace folders."
+        },
+        "apiSpecSeal.allowRemoteImages": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow images from https:// URLs in spec descriptions and logos. Off by default because loading them reveals your IP address to the image host."
+        },
+        "apiSpecSeal.scalar.layout": {
+          "type": "string",
+          "enum": [
+            "modern",
+            "classic"
+          ],
+          "default": "modern",
+          "description": "Layout used by the Scalar renderer."
+        },
+        "apiSpecSeal.preview.doubleClickToShowSource": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Double-click an operation, schema or tag in the preview to jump to its definition in the source. Right-click › **Go to Source** always works."
+        }
+      }
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "apiSpecSeal.outline",
+          "name": "OpenAPI",
+          "when": "apiSpecSeal.outlineAvailable",
+          "icon": "media/preview-icon.svg",
+          "contextualTitle": "OpenAPI Outline"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build -- --production",
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node scripts/build.mjs --tests && node --test \"dist-test/*.test.cjs\"",
+    "package": "vsce package --no-dependencies --allow-missing-repository",
+    "test:integration": "node scripts/test-integration.mjs"
+  },
+  "dependencies": {
+    "@apidevtools/json-schema-ref-parser": "16.1.1",
+    "@apidevtools/swagger-parser": "13.1.0",
+    "@scalar/api-reference": "1.85.0",
+    "redoc": "3.2.0",
+    "swagger-ui-dist": "5.36.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/vscode": "1.100.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

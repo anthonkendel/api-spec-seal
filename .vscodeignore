@@ -1,0 +1,13 @@
+**
+!dist/extension.js
+!dist/extension.js.LEGAL.txt
+!dist/webview.js
+!dist/vendor/**
+!media/**
+!package.json
+!README.md
+!LICENSE
+!CHANGELOG.md
+!SECURITY.md
+!THIRD_PARTY_NOTICES.md
+dist/**/*.map
