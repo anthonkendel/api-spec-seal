@@ -8,13 +8,13 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import type { Document } from 'yaml';
 import { isRefPathAllowed } from './analyzer';
-import { locatePointer, parseSource, pointerForAnchors, refAt, refOfNode, splitRef, type Located, type Range } from './sourceIndex';
+import { SUPPORTED_LANGUAGE_IDS } from './detect';
+import { locatePointer, parseSource, pointerForAnchors, refAt, refOfNode, splitRef, unescapePointer, type Located, type Range } from './sourceIndex';
+import { isAllowedRefFileType, MAX_REF_FILE_BYTES } from './specLoader';
 
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const PARSEABLE = /\.(ya?ml|json)$/i;
 const HOVER_MAX_LINES = 30;
 
-export const REF_LANGUAGES: vscode.DocumentSelector = ['yaml', 'json', 'jsonc'].map((language) => ({ language }));
+export const REF_LANGUAGES: vscode.DocumentSelector = [...SUPPORTED_LANGUAGE_IDS].map((language) => ({ language }));
 
 export type RefTarget =
   | { kind: 'found'; document: vscode.TextDocument; pointer: string; located?: Located }
@@ -46,13 +46,13 @@ export class Navigator implements vscode.Disposable {
       if (!uri) return { kind: 'missing', reason: 'Relative references need a saved file.' };
       // Same rules as the preview: never load arbitrary files (e.g. ~/.ssh/id_rsa) just
       // because a spec references them. Opening a document notifies every extension.
-      if (!PARSEABLE.test(uri.path)) return { kind: 'missing', reason: 'Only .yaml, .yml and .json files are followed.' };
+      if (!isAllowedRefFileType(uri.path)) return { kind: 'missing', reason: 'Only .yaml, .yml and .json files are followed.' };
       if (uri.scheme !== 'file' || !isRefPathAllowed(from.uri, uri.fsPath)) {
         return { kind: 'missing', reason: `${file} is outside the workspace (see "apiSpecSeal.refs.allowOutsideWorkspace").` };
       }
       try {
         const stat = await vscode.workspace.fs.stat(uri);
-        if (stat.size > MAX_FILE_BYTES) return { kind: 'missing', reason: `${path.basename(uri.path)} is larger than 10 MB.` };
+        if (stat.size > MAX_REF_FILE_BYTES) return { kind: 'missing', reason: `${path.basename(uri.path)} is larger than 10 MB.` };
         document = await vscode.workspace.openTextDocument(uri);
       } catch {
         return { kind: 'missing', reason: `File not found: ${file}` };
@@ -161,7 +161,7 @@ export class RefHoverProvider implements vscode.HoverProvider {
       md.appendText(`⚠ ${target.reason}`);
     } else {
       const t = target.document;
-      const name = target.pointer.split('/').pop()?.replace(/~1/g, '/').replace(/~0/g, '~') || path.basename(t.uri.path);
+      const name = unescapePointer(target.pointer.split('/').pop() ?? '') || path.basename(t.uri.path);
       const where = t === document ? `#${target.pointer}` : vscode.workspace.asRelativePath(t.uri, false) + (target.pointer ? `#${target.pointer}` : '');
       md.appendMarkdown('**');
       md.appendText(name);

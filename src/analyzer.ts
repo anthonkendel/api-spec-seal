@@ -1,9 +1,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { detectSpec, SUPPORTED_LANGUAGE_IDS } from './detect';
-import { loadSpec, type LoadResult } from './specLoader';
-
-const MAX_REF_FILE_BYTES = 10 * 1024 * 1024;
+import { loadSpec, MAX_REF_FILE_BYTES, type LoadResult } from './specLoader';
 
 /**
  * Shared, cached analysis of OpenAPI documents, used by both the preview panels

@@ -3,13 +3,8 @@
  * these for Swagger 2.0 only, so we run them for OpenAPI 3.x ourselves.
  */
 import { isMap, isScalar, isSeq, type Document } from 'yaml';
+import { escapePointer as escape, HTTP_METHODS, isObj, unescapePointer, type Obj } from './sourceIndex';
 import { rangeForPointer, type Problem } from './specLoader';
-
-const METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace', 'query'];
-
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
-const escape = (s: string) => s.replace(/~/g, '~0').replace(/\//g, '~1');
 
 export function semanticProblems(spec: Obj, doc: Document): Problem[] {
   const problems: Problem[] = [];
@@ -33,7 +28,7 @@ export function semanticProblems(spec: Obj, doc: Document): Problem[] {
     const templateParams = [...route.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
     const pathLevel = paramsOf(item.parameters, resolve);
 
-    for (const method of METHODS) {
+    for (const method of HTTP_METHODS) {
       const op = item[method];
       if (!isObj(op)) continue;
       const opPointer = `${itemPointer}/${method}`;
@@ -105,7 +100,7 @@ export function resolvePointer(root: unknown, ref: string): unknown {
   if (pointer === '' || pointer === '/') return root;
   let node: unknown = root;
   for (const raw of pointer.split('/').slice(1)) {
-    const key = raw.replace(/~1/g, '/').replace(/~0/g, '~');
+    const key = unescapePointer(raw);
     if (Array.isArray(node)) node = node[Number(key)];
     else if (isObj(node)) node = Object.prototype.hasOwnProperty.call(node, key) ? node[key] : undefined;
     else return undefined;

@@ -13,6 +13,7 @@ import SwaggerParser from '@apidevtools/swagger-parser';
 import { Document, isMap, isScalar, isSeq, LineCounter, parseDocument, type Node as YamlNode } from 'yaml';
 import { describeVersion, detectSpec, type DetectedSpec } from './detect';
 import { semanticProblems } from './rules';
+import { escapePointer, HTTP_METHODS, isObj as isPlainObject, locatePointer, unescapePointer } from './sourceIndex';
 
 export type Severity = 'error' | 'warning' | 'info';
 
@@ -48,9 +49,15 @@ export interface LoadResult {
 
 /** Versions swagger-parser can validate. Anything else is rendered but not schema-validated. */
 const VALIDATABLE = /^(2\.0|3\.0\.[0-4]|3\.1\.[0-2])$/;
-const ALLOWED_REF_EXTENSIONS = new Set(['.yaml', '.yml', '.json']);
 const MAX_REPORTED_SCHEMA_ERRORS = 25;
-const HTTP_METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace', 'query'];
+
+/**
+ * File rules for local `$ref`s, shared by the preview's resolver and editor navigation
+ * (where a file is allowed is decided by `isRefPathAllowed` in analyzer.ts).
+ */
+export const MAX_REF_FILE_BYTES = 10 * 1024 * 1024;
+const ALLOWED_REF_EXTENSIONS = new Set(['.yaml', '.yml', '.json']);
+export const isAllowedRefFileType = (filePath: string): boolean => ALLOWED_REF_EXTENSIONS.has(path.extname(filePath).toLowerCase());
 
 export async function loadSpec(text: string, options: LoadOptions): Promise<LoadResult> {
   const problems: Problem[] = [];
@@ -170,7 +177,7 @@ async function validate(spec: Record<string, unknown>, doc: Document): Promise<P
         .slice(0, MAX_REPORTED_SCHEMA_ERRORS)
         .map((d) => {
           const pointer = d.instancePath ?? '';
-          const where = pointer ? pointer.replace(/~1/g, '/').replace(/~0/g, '~') : '(root)';
+          const where = pointer ? unescapePointer(pointer) : '(root)';
           const extra = d.params && typeof d.params.additionalProperty === 'string' ? `: "${d.params.additionalProperty}"` : '';
           return {
             message: `${where} ${d.message ?? 'is invalid'}${extra}`,
@@ -220,7 +227,7 @@ function denyReason(target: string, options: LoadOptions): string | undefined {
   if (!options.filePath) {
     return `External $refs are not resolved for unsaved documents: ${target}`;
   }
-  if (!ALLOWED_REF_EXTENSIONS.has(path.extname(target).toLowerCase())) {
+  if (!isAllowedRefFileType(target)) {
     return `External $ref blocked: only .yaml, .yml and .json files may be referenced (${target}).`;
   }
   if (!options.isPathAllowed(target)) {
@@ -273,32 +280,15 @@ export function countOperations(spec: Record<string, unknown>): number {
 // Source-location helpers: map JSON pointers back onto the YAML/JSON text.
 // ---------------------------------------------------------------------------
 
+/** Best effort: the deepest existing key along `pointer`, else the `openapi`/`swagger` key. */
 export function rangeForPointer(doc: Document, pointer: string, childKey?: string): [number, number] {
-  const segments = pointer
-    .split('/')
-    .slice(1)
-    .map((s) => s.replace(/~1/g, '/').replace(/~0/g, '~'));
-  if (childKey) segments.push(childKey);
-
-  let node: unknown = doc.contents;
-  let best: [number, number] = versionRange(doc);
-  for (const segment of segments) {
-    if (isMap(node)) {
-      const pair = node.items.find((p) => isScalar(p.key) && String(p.key.value) === segment);
-      if (!pair) break;
-      const keyRange = (pair.key as YamlNode).range;
-      if (keyRange) best = [keyRange[0], keyRange[1]];
-      node = pair.value;
-    } else if (isSeq(node)) {
-      const item = node.items[Number(segment)] as YamlNode | undefined;
-      if (!item) break;
-      if (item.range) best = [item.range[0], item.range[1]];
-      node = item;
-    } else {
-      break;
-    }
+  const segments = pointer.split('/').slice(1);
+  if (childKey) segments.push(escapePointer(childKey));
+  for (let n = segments.length; n > 0; n--) {
+    const hit = locatePointer(doc, `/${segments.slice(0, n).join('/')}`);
+    if (hit) return hit.keyRange ?? hit.valueRange;
   }
-  return best;
+  return versionRange(doc);
 }
 
 function versionRange(doc: Document): [number, number] {
@@ -344,10 +334,6 @@ function dedupe(problems: Problem[]): Problem[] {
     seen.add(key);
     return true;
   });
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function errorMessage(err: unknown): string {

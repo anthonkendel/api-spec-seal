@@ -11,6 +11,9 @@ export type Range = [number, number];
 
 export const HTTP_METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace', 'query'] as const;
 
+export type Obj = Record<string, unknown>;
+export const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+
 export function parseSource(text: string): Document {
   return parseDocument(text, { uniqueKeys: false, prettyErrors: false });
 }
@@ -19,7 +22,7 @@ export function escapePointer(segment: string): string {
   return segment.replace(/~/g, '~0').replace(/\//g, '~1');
 }
 
-function unescapePointer(segment: string): string {
+export function unescapePointer(segment: string): string {
   return segment.replace(/~1/g, '/').replace(/~0/g, '~');
 }
 
@@ -358,8 +361,6 @@ export function pointerForAnchors(spec: unknown, anchors: string[]): string | un
   return undefined;
 }
 
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 /** Renderers slugify names differently; compare letters and digits only. */
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const METHOD_RE = new RegExp(`^(${HTTP_METHODS.join('|')})$`, 'i');
