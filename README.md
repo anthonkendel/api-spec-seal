@@ -114,7 +114,13 @@ CI (`.github/workflows/ci.yml`) runs unit tests on Linux, Windows and macOS; int
 on the oldest and newest VS Code; and builds the `.vsix`. Dependabot proposes dependency
 updates weekly. Renderer upgrades follow the privacy checklist in `SECURITY.md`.
 
+## Contributing
+
+Issues and pull requests are welcome. See `CONTRIBUTING.md` and the `CODE_OF_CONDUCT.md`.
+Please never paste a confidential spec into an issue.
+
 ## License
 
-MIT. Bundled renderers keep their own licenses (Scalar: MIT, Redoc: MIT, Swagger UI: Apache-2.0);
-see `THIRD_PARTY_NOTICES.md`.
+MIT © Anthon Holmquist and contributors. Bundled renderers keep their own licenses (Scalar: MIT,
+Redoc: MIT, Swagger UI: Apache-2.0); see `THIRD_PARTY_NOTICES.md`. The full text of every
+bundled license ships in `dist/THIRD_PARTY_LICENSES.txt`.
