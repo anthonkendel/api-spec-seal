@@ -164,7 +164,8 @@ const tests: Array<[string, () => Promise<void>]> = [
     assert.equal(editor.document.uri.toString(), uri.toString());
     assert.equal(editor.document.getText(editor.selection), 'get');
     // Lands on `get:` inside the /seals/{sealId} block (after its path-level parameters).
-    const pathLine = editor.document.getText().split('\n').indexOf('  /seals/{sealId}:');
+    // Split on CRLF too: Windows checkouts have CRLF line endings.
+    const pathLine = editor.document.getText().split(/\r?\n/).indexOf('  /seals/{sealId}:');
     const offset = editor.selection.start.line - pathLine;
     assert.ok(pathLine >= 0 && offset > 0 && offset <= 3, `get: is ${offset} lines below /seals/{sealId}:`);
   }],

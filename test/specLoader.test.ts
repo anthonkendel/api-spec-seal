@@ -59,7 +59,7 @@ test('multi-file spec: external refs are inlined and tracked as dependencies', a
   const r = await load('multi-file/openapi.yaml');
   assert.deepEqual(r.problems, []);
   assert.equal(r.operationCount, 5); // 4 paths ops + 1 webhook
-  const deps = r.dependencies.map((d) => path.relative(examples, d)).sort();
+  const deps = r.dependencies.map((d) => path.relative(examples, d).split(path.sep).join('/')).sort();
   assert.deepEqual(deps, ['multi-file/schemas/author.yaml', 'multi-file/schemas/book.yaml', 'multi-file/schemas/common.yaml']);
   const json = JSON.stringify(r.spec);
   assert.ok(!/"\$ref":"\.\//.test(json), 'no external refs should remain after bundling');

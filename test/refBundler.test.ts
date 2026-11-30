@@ -7,6 +7,8 @@ import { resolvePointer } from '../src/sourceIndex';
 
 const dir = path.resolve('/specs');
 const at = (p: string) => path.join(dir, p);
+/** `p` relative to `dir`, with `/` separators on every platform. */
+const rel = (p: string) => path.relative(dir, p).split(path.sep).join('/');
 
 /** Bundles `root` against an in-memory file system; records every read. */
 async function bundle(root: string, files: Record<string, string>, overrides: Partial<BundleOptions> = {}) {
@@ -15,8 +17,8 @@ async function bundle(root: string, files: Record<string, string>, overrides: Pa
     rootPath: at('openapi.yaml'),
     deny: () => undefined,
     readFile: async (p) => {
-      reads.push(path.relative(dir, p));
-      const text = files[path.relative(dir, p)];
+      reads.push(rel(p));
+      const text = files[rel(p)];
       if (text === undefined) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' });
       return text;
     },

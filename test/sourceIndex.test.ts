@@ -42,7 +42,7 @@ test('locatePointer returns exact key and value ranges', () => {
   const doc = parseSource(sanctuary);
   const seal = locatePointer(doc, '/components/schemas/Seal');
   assert.equal(textAt(sanctuary, seal!.keyRange!), 'Seal');
-  assert.match(textAt(sanctuary, seal!.fullRange), /^Seal:\n\s+required:/);
+  assert.match(textAt(sanctuary, seal!.fullRange), /^Seal:\r?\n\s+required:/);
   const op = locatePointer(doc, '/paths/~1seals~1{sealId}/get');
   assert.equal(textAt(sanctuary, op!.keyRange!), 'get');
   assert.equal(locatePointer(doc, '/components/schemas/Nope'), undefined);
