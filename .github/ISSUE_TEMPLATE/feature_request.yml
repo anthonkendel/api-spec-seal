@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an idea for ApiSpecSeal.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe what you're trying to do and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How could ApiSpecSeal help? Mockups and examples are welcome.
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy impact
+      description: Would this need network access, or read files other than the spec and its `$ref`s? ApiSpecSeal stays offline by default, so such features have to be opt-in.

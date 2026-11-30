@@ -1,0 +1,48 @@
+name: Bug report
+description: Something doesn't work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please don't paste a confidential API spec.** Reduce it to a small example that
+        still shows the problem, and replace real names, URLs and descriptions.
+
+        Security vulnerabilities: please report them privately (see SECURITY.md), not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: Minimal spec
+      description: The smallest spec that shows the problem.
+      render: yaml
+  - type: dropdown
+    id: renderer
+    attributes:
+      label: Renderer
+      multiple: true
+      options:
+        - Scalar
+        - Swagger UI
+        - Redoc
+        - Not renderer specific
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: ApiSpecSeal version, VS Code version (Help › About) and OS.
+      placeholder: ApiSpecSeal 0.1.0, VS Code 1.106.0, macOS 15
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Errors or logs
+      description: Anything from the Problems panel, or from **Developer › Open Webview Developer Tools** › Console.
+      render: text
