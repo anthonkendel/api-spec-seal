@@ -1,27 +1,57 @@
+# Dependabot version updates. Security alerts are enabled separately in the repo settings.
+#
+# Renderer pull requests (@scalar/api-reference, swagger-ui-dist, redoc) need the manual
+# privacy checklist in SECURITY.md ("Upgrading bundled renderers") before merging: CI only
+# proves the renderer still draws, not that it added no telemetry or network access.
 version: 2
 updates:
-  # The bundled renderers run inside the preview, so each upgrade gets its own PR
-  # and a privacy review (see SECURITY.md, "Upgrading bundled renderers").
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+      day: monday
+    # Wait a week after a release before proposing it, so a compromised or broken
+    # version is more likely to be caught and pulled first.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     labels: [dependencies]
+    commit-message:
+      prefix: build
+      prefix-development: chore
+      include: scope
+    ignore:
+      # Must match the minimum in engines.vscode; vsce rejects newer types.
+      - dependency-name: "@types/vscode"
+      # CI and the build target Node 22.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
-      # Build and test tooling never ships, so it is safe to batch.
-      dev-tooling:
+      # Build and test tooling never ships: batch minor and patch updates. Majors
+      # (TypeScript, esbuild, ...) get their own pull request.
+      dev-dependencies:
         dependency-type: development
         update-types: [minor, patch]
-    ignore:
-      # Keep @types/vscode matched to engines.vscode; bump both together by hand.
-      - dependency-name: '@types/vscode'
+      # Parsing and validation code bundled into the extension host: one pull request.
+      # The renderers are left out on purpose, so each gets its own pull request.
+      runtime:
+        dependency-type: production
+        exclude-patterns:
+          - "@scalar/api-reference"
+          - swagger-ui-dist
+          - redoc
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
     labels: [dependencies]
+    commit-message:
+      prefix: ci
     groups:
+      # Actions are pinned to commit SHAs; Dependabot updates the SHA and the version comment.
       actions:
-        patterns: ['*']
+        patterns: ["*"]
