@@ -5,6 +5,7 @@
   "version": "0.1.0",
   "publisher": "your-publisher-id",
   "license": "MIT",
+  "author": "Anthon Holmquist",
   "icon": "media/icon.png",
   "galleryBanner": {
     "color": "#0b1120",
