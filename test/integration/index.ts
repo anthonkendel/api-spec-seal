@@ -28,7 +28,7 @@ function previewTabs(): vscode.Tab[] {
 
 const tests: Array<[string, () => Promise<void>]> = [
   ['extension activates for an OpenAPI YAML file', async () => {
-    const doc = await vscode.workspace.openTextDocument(path.join(examples, 'petstore-openapi-3.0.yaml'));
+    const doc = await vscode.workspace.openTextDocument(path.join(examples, 'seal-sanctuary-openapi-3.0.yaml'));
     await vscode.window.showTextDocument(doc);
     const ext = vscode.extensions.all.find((e) => e.packageJSON.name === 'api-spec-seal');
     assert.ok(ext, 'extension is installed');
@@ -38,8 +38,8 @@ const tests: Array<[string, () => Promise<void>]> = [
       assert.ok(commands.includes(c), `command ${c} registered`);
     }
   }],
-  ['valid Petstore has no diagnostics', async () => {
-    const uri = vscode.Uri.file(path.join(examples, 'petstore-openapi-3.0.yaml'));
+  ['valid example spec has no diagnostics', async () => {
+    const uri = vscode.Uri.file(path.join(examples, 'seal-sanctuary-openapi-3.0.yaml'));
     await sleep(1500);
     assert.deepEqual(vscode.languages.getDiagnostics(uri).map((d) => d.message), []);
   }],
@@ -47,7 +47,7 @@ const tests: Array<[string, () => Promise<void>]> = [
     await vscode.commands.executeCommand('apiSpecSeal.showPreviewToSide');
     await waitFor(() => previewTabs()[0], 'preview tab');
     // The title is set right after creation; the tab model picks it up asynchronously.
-    const label = /petstore-openapi-3\.0\.yaml · Scalar/;
+    const label = /seal-sanctuary-openapi-3\.0\.yaml · Scalar/;
     await waitFor(() => previewTabs().some((t) => label.test(t.label)), 'preview tab title', 5000).catch(() => undefined);
     assert.match(previewTabs()[0]?.label ?? '', label);
   }],
@@ -70,7 +70,7 @@ const tests: Array<[string, () => Promise<void>]> = [
     assert.ok(previewTabs().find((t) => t.label.includes('Scalar')), 'title reflects renderer');
   }],
   ['running the preview command again reuses the panel', async () => {
-    const doc = await vscode.workspace.openTextDocument(path.join(examples, 'petstore-openapi-3.0.yaml'));
+    const doc = await vscode.workspace.openTextDocument(path.join(examples, 'seal-sanctuary-openapi-3.0.yaml'));
     await vscode.window.showTextDocument(doc, vscode.ViewColumn.One);
     await vscode.commands.executeCommand('apiSpecSeal.showPreviewToSide');
     await sleep(500);
@@ -111,12 +111,12 @@ const tests: Array<[string, () => Promise<void>]> = [
     assert.equal(target.getText(link.targetSelectionRange), 'Genre');
   }],
   ['Ctrl+click on a local $ref jumps within the file', async () => {
-    const doc = await vscode.workspace.openTextDocument(path.join(examples, 'petstore-openapi-3.0.yaml'));
-    const pos = doc.positionAt(doc.getText().indexOf('#/components/schemas/Pet') + 3);
+    const doc = await vscode.workspace.openTextDocument(path.join(examples, 'seal-sanctuary-openapi-3.0.yaml'));
+    const pos = doc.positionAt(doc.getText().indexOf('#/components/schemas/Seal') + 3);
     const links = await vscode.commands.executeCommand<vscode.LocationLink[]>('vscode.executeDefinitionProvider', doc.uri, pos);
     const link = links.find((l) => l.targetUri.toString() === doc.uri.toString());
     assert.ok(link, JSON.stringify(links));
-    assert.equal(doc.getText(link.targetSelectionRange), 'Pet');
+    assert.equal(doc.getText(link.targetSelectionRange), 'Seal');
   }],
   ['hovering a $ref shows the target', async () => {
     const doc = await vscode.workspace.openTextDocument(path.join(examples, 'multi-file', 'openapi.yaml'));
@@ -146,24 +146,27 @@ const tests: Array<[string, () => Promise<void>]> = [
     assert.ok(!opened.some((p) => p.endsWith('/README.md') || p.endsWith('/etc/hosts.yaml')), opened.join('\n'));
   }],
   ['outline view lists the active spec', async () => {
-    const doc = await vscode.workspace.openTextDocument(path.join(examples, 'petstore-openapi-3.0.yaml'));
+    const doc = await vscode.workspace.openTextDocument(path.join(examples, 'seal-sanctuary-openapi-3.0.yaml'));
     await vscode.window.showTextDocument(doc, vscode.ViewColumn.One);
     await sleep(400);
     const lines = await vscode.commands.executeCommand<string[]>('apiSpecSeal._outlineSnapshot');
-    assert.ok(lines.some((l) => /^Paths \(\d+ · 16 ops\)$/.test(l)), lines.join('\n'));
-    assert.ok(lines.some((l) => /^\s+GET \(Find pet by ID\.\)$/.test(l)), lines.join('\n'));
+    assert.ok(lines.some((l) => /^Paths \(\d+ · 17 ops\)$/.test(l)), lines.join('\n'));
+    assert.ok(lines.some((l) => /^\s+GET \(Get a seal by ID\.\)$/.test(l)), lines.join('\n'));
   }],
   ['go to source from the preview selects the operation', async () => {
-    const uri = vscode.Uri.file(path.join(examples, 'petstore-openapi-3.0.yaml'));
+    const uri = vscode.Uri.file(path.join(examples, 'seal-sanctuary-openapi-3.0.yaml'));
     await vscode.commands.executeCommand('apiSpecSeal.showPreviewToSide', uri);
     await sleep(500);
-    // What Scalar reports for a double-click on "GET /pet/{petId}".
-    const ok = await vscode.commands.executeCommand('apiSpecSeal.goToSource', { anchors: ['scalar:tag/pet/GET/pet/{petId}'] });
+    // What Scalar reports for a double-click on "GET /seals/{sealId}".
+    const ok = await vscode.commands.executeCommand('apiSpecSeal.goToSource', { anchors: ['scalar:tag/seals/GET/seals/{sealId}'] });
     assert.equal(ok, true);
     const editor = vscode.window.activeTextEditor!;
     assert.equal(editor.document.uri.toString(), uri.toString());
     assert.equal(editor.document.getText(editor.selection), 'get');
-    assert.match(editor.document.lineAt(editor.selection.start.line - 1).text, /\/pet\/\{petId\}:/);
+    // Lands on `get:` inside the /seals/{sealId} block (after its path-level parameters).
+    const pathLine = editor.document.getText().split('\n').indexOf('  /seals/{sealId}:');
+    const offset = editor.selection.start.line - pathLine;
+    assert.ok(pathLine >= 0 && offset > 0 && offset <= 3, `get: is ${offset} lines below /seals/{sealId}:`);
   }],
   ['go to source follows a schema into its own file', async () => {
     const uri = vscode.Uri.file(path.join(examples, 'multi-file', 'openapi.yaml'));

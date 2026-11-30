@@ -1,0 +1,126 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Seal Sanctuary API (Swagger 2.0)",
+    "description": "A smaller version of the Seal Sanctuary sample in **Swagger 2.0 / JSON** format, to check that legacy specs render too.",
+    "version": "1.4.0",
+    "license": {
+      "name": "MIT"
+    }
+  },
+  "host": "sanctuary.example.com",
+  "basePath": "/v1",
+  "schemes": ["https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "tags": [
+    { "name": "seals", "description": "Seals currently in the sanctuary's care." },
+    { "name": "sightings", "description": "Sightings of wild seals reported by the public." }
+  ],
+  "paths": {
+    "/seals": {
+      "get": {
+        "tags": ["seals"],
+        "summary": "List seals in care.",
+        "operationId": "listSeals",
+        "parameters": [
+          {
+            "name": "species",
+            "in": "query",
+            "type": "string",
+            "enum": ["harbour", "grey", "ringed", "harp", "hooded", "bearded"]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The seals.",
+            "schema": { "type": "array", "items": { "$ref": "#/definitions/Seal" } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["seals"],
+        "summary": "Admit a seal.",
+        "operationId": "admitSeal",
+        "parameters": [
+          { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/Seal" } }
+        ],
+        "responses": {
+          "201": { "description": "The seal was admitted.", "schema": { "$ref": "#/definitions/Seal" } },
+          "400": { "description": "The request is invalid.", "schema": { "$ref": "#/definitions/Error" } }
+        },
+        "security": [{ "api_key": [] }]
+      }
+    },
+    "/seals/{sealId}": {
+      "parameters": [
+        { "name": "sealId", "in": "path", "required": true, "type": "string" }
+      ],
+      "get": {
+        "tags": ["seals"],
+        "summary": "Get a seal by ID.",
+        "operationId": "getSealById",
+        "responses": {
+          "200": { "description": "The seal.", "schema": { "$ref": "#/definitions/Seal" } },
+          "404": { "description": "Not found.", "schema": { "$ref": "#/definitions/Error" } }
+        }
+      },
+      "delete": {
+        "tags": ["seals"],
+        "summary": "Remove a seal's record.",
+        "operationId": "deleteSeal",
+        "responses": {
+          "204": { "description": "The record was removed." }
+        },
+        "security": [{ "api_key": [] }]
+      }
+    },
+    "/sightings": {
+      "post": {
+        "tags": ["sightings"],
+        "summary": "Report a sighting.",
+        "operationId": "reportSighting",
+        "parameters": [
+          { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/Sighting" } }
+        ],
+        "responses": {
+          "201": { "description": "Thank you! The sighting was recorded." }
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "api_key": { "type": "apiKey", "name": "X-API-Key", "in": "header" }
+  },
+  "definitions": {
+    "Seal": {
+      "type": "object",
+      "required": ["name", "species"],
+      "properties": {
+        "id": { "type": "string", "readOnly": true, "example": "seal-0042" },
+        "name": { "type": "string", "example": "Pebble" },
+        "species": { "type": "string", "enum": ["harbour", "grey", "ringed", "harp", "hooded", "bearded"] },
+        "status": { "type": "string", "enum": ["admitted", "rehabilitating", "ready", "released"] },
+        "weightKg": { "type": "number", "minimum": 0 }
+      }
+    },
+    "Sighting": {
+      "type": "object",
+      "required": ["seenAt", "latitude", "longitude"],
+      "properties": {
+        "seenAt": { "type": "string", "format": "date-time" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "count": { "type": "integer", "minimum": 1 },
+        "injured": { "type": "boolean" }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "required": ["message"],
+      "properties": {
+        "message": { "type": "string" }
+      }
+    }
+  }
+}

@@ -11,7 +11,7 @@ access unless you explicitly allow it.
 - **Three renderers, one keystroke apart**: Scalar (default), Swagger UI and Redoc, all bundled inside the extension.
 - **Every OpenAPI flavour**: Swagger 2.0, OpenAPI 3.0, 3.1 and 3.2, in `.yaml`, `.yml` or `.json`. Files are detected by content, so any filename works.
 - **Live preview** as you type, without saving. Scroll position is kept between updates.
-- **Multi-file specs**: local `$ref`s (`./schemas/pet.yaml#/Pet`) are resolved and watched, so editing a referenced file refreshes the preview.
+- **Multi-file specs**: local `$ref`s (`./schemas/book.yaml#/Book`) are resolved and watched, so editing a referenced file refreshes the preview.
 - **Problems panel integration**: YAML syntax errors, JSON-schema validation errors and semantic checks (duplicate `operationId`, undeclared path parameters, broken `$ref`s), each pointing at the exact line.
 - **Preview → source**: double-click an operation, schema or tag in the preview (or right-click › **Go to Source**) to jump to it in the editor. In multi-file specs it lands in the file that defines it. Works in all three renderers.
 - **Outline** in the Explorer (the **ApiSpecSeal** view): info, servers, tags, paths with colour-coded methods, webhooks and components. Click to jump. The selection follows your cursor.
@@ -78,8 +78,8 @@ See `SECURITY.md` (shipped with the extension) for the full threat model and how
 
 The `examples/` folder has specs to experiment with:
 
-- `petstore-openapi-3.0.yaml`: the classic Petstore in OpenAPI 3.0 (YAML)
-- `petstore-swagger-2.0.json`: Petstore in Swagger 2.0 (JSON)
+- `seal-sanctuary-openapi-3.0.yaml`: a seal rescue sanctuary API in OpenAPI 3.0 (YAML), with tags, shared parameters and responses, and OAuth2/API key security
+- `seal-sanctuary-swagger-2.0.json`: a smaller version in Swagger 2.0 (JSON)
 - `multi-file/openapi.yaml`: OpenAPI 3.1 with `$ref`s across files, plus webhooks. Try Ctrl+click on a `$ref`, or double-click a schema in the preview.
 - `openapi-3.2.yaml`: OpenAPI 3.2 features (`QUERY` method, nested tags)
 - `invalid-spec.yaml`: intentionally broken, to show the Problems panel

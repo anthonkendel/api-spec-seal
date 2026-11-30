@@ -40,16 +40,16 @@ test('detects OpenAPI and Swagger by content', () => {
   assert.equal(detectSpec('{"name": "pkg", "version": "1.0.0"}'), undefined);
 });
 
-test('Petstore OpenAPI 3.0 YAML is valid', async () => {
-  const r = await load('petstore-openapi-3.0.yaml');
+test('OpenAPI 3.0 YAML example is valid', async () => {
+  const r = await load('seal-sanctuary-openapi-3.0.yaml');
   assert.deepEqual(r.problems, []);
-  assert.equal(r.detected?.version, '3.0.4');
-  assert.equal(r.operationCount, 16);
+  assert.equal(r.detected?.version, '3.0.3');
+  assert.equal(r.operationCount, 17);
   assert.ok(r.spec);
 });
 
-test('Petstore Swagger 2.0 JSON is valid', async () => {
-  const r = await load('petstore-swagger-2.0.json');
+test('Swagger 2.0 JSON example is valid', async () => {
+  const r = await load('seal-sanctuary-swagger-2.0.json');
   assert.deepEqual(r.problems, []);
   assert.equal(r.detected?.kind, 'swagger');
   assert.equal(r.operationCount, 5);

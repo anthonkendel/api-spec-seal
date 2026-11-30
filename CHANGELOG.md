@@ -8,6 +8,7 @@
 - **`$ref` go to definition, peek and hover**, across files.
 - Hover and go-to-definition apply the same file policy as the preview (workspace-only, YAML/JSON only, nothing remote).
 - CI on Linux, Windows and macOS against the oldest and newest supported VS Code; Dependabot.
+- Example specs are now original (Seal Sanctuary API) instead of the Swagger Petstore.
 
 ## 0.1.0
 

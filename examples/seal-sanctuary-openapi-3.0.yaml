@@ -1,0 +1,520 @@
+openapi: 3.0.3
+info:
+  title: Seal Sanctuary API
+  version: 1.4.0
+  description: |-
+    Tracks the residents of a seal rescue sanctuary: the seals in care, their
+    health checks, sightings reported by the public and the colonies they are
+    released back to.
+
+    Use it to try the preview:
+
+    - `Ctrl+K V` (`Cmd+K V` on macOS) opens the preview to the side
+    - `Ctrl+K R` switches between Scalar, Swagger UI and Redoc
+    - Double-click an operation in the preview to jump back here
+    - Edit this file and watch the preview update live
+  contact:
+    name: ApiSpecSeal example
+  license:
+    name: MIT
+servers:
+  - url: https://sanctuary.example.com/v1
+    description: Production
+  - url: http://localhost:8080/v1
+    description: Local development
+tags:
+  - name: seals
+    description: Seals currently in the sanctuary's care.
+  - name: sightings
+    description: Sightings of wild seals reported by the public.
+  - name: colonies
+    description: Wild colonies that rehabilitated seals are released to.
+paths:
+  /seals:
+    get:
+      tags: [seals]
+      summary: List seals in care.
+      operationId: listSeals
+      parameters:
+        - name: species
+          in: query
+          description: Only return seals of this species.
+          schema:
+            $ref: '#/components/schemas/Species'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [admitted, rehabilitating, ready, released]
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The seals, newest admission first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Seal'
+    post:
+      tags: [seals]
+      summary: Admit a seal.
+      operationId: admitSeal
+      security:
+        - keeper_auth: [seals:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewSeal'
+      responses:
+        '201':
+          description: The seal was admitted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seal'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /seals/{sealId}:
+    parameters:
+      - $ref: '#/components/parameters/SealId'
+    get:
+      tags: [seals]
+      summary: Get a seal by ID.
+      operationId: getSealById
+      responses:
+        '200':
+          description: The seal.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seal'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [seals]
+      summary: Update a seal's record.
+      operationId: updateSeal
+      security:
+        - keeper_auth: [seals:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewSeal'
+      responses:
+        '200':
+          description: The updated seal.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seal'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [seals]
+      summary: Remove a seal's record.
+      description: Use this for records created by mistake. Released seals keep their record.
+      operationId: deleteSeal
+      security:
+        - keeper_auth: [seals:admin]
+      responses:
+        '204':
+          description: The record was removed.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /seals/{sealId}/photo:
+    parameters:
+      - $ref: '#/components/parameters/SealId'
+    post:
+      tags: [seals]
+      summary: Upload a photo of a seal.
+      operationId: uploadSealPhoto
+      security:
+        - keeper_auth: [seals:write]
+      requestBody:
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '204':
+          description: The photo was stored.
+  /seals/{sealId}/health-checks:
+    parameters:
+      - $ref: '#/components/parameters/SealId'
+    get:
+      tags: [seals]
+      summary: List a seal's health checks.
+      operationId: listHealthChecks
+      responses:
+        '200':
+          description: Health checks, most recent first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HealthCheck'
+    post:
+      tags: [seals]
+      summary: Record a health check.
+      operationId: recordHealthCheck
+      security:
+        - keeper_auth: [seals:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HealthCheck'
+      responses:
+        '201':
+          description: The health check was recorded.
+  /seals/{sealId}/release:
+    parameters:
+      - $ref: '#/components/parameters/SealId'
+    post:
+      tags: [seals]
+      summary: Release a seal to a colony.
+      operationId: releaseSeal
+      security:
+        - keeper_auth: [seals:write]
+      parameters:
+        - name: colonyId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The released seal.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seal'
+        '409':
+          description: The seal is not ready for release yet.
+  /sightings:
+    get:
+      tags: [sightings]
+      summary: List reported sightings.
+      operationId: listSightings
+      parameters:
+        - name: since
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Sightings, newest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Sighting'
+    post:
+      tags: [sightings]
+      summary: Report a sighting.
+      description: Anyone can report a sighting. Please keep at least 50 m away from the animal.
+      operationId: reportSighting
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Sighting'
+      responses:
+        '201':
+          description: Thank you! The sighting was recorded.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /sightings/{sightingId}:
+    parameters:
+      - name: sightingId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags: [sightings]
+      summary: Get a sighting.
+      operationId: getSighting
+      responses:
+        '200':
+          description: The sighting.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sighting'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [sightings]
+      summary: Delete a sighting.
+      operationId: deleteSighting
+      security:
+        - keeper_auth: [sightings:admin]
+      responses:
+        '204':
+          description: The sighting was deleted.
+  /colonies:
+    get:
+      tags: [colonies]
+      summary: List colonies.
+      operationId: listColonies
+      responses:
+        '200':
+          description: All known colonies.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Colony'
+  /colonies/{colonyId}:
+    parameters:
+      - name: colonyId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags: [colonies]
+      summary: Get a colony.
+      operationId: getColony
+      responses:
+        '200':
+          description: The colony.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Colony'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [colonies]
+      summary: Update a colony's details.
+      operationId: updateColony
+      security:
+        - keeper_auth: [colonies:write]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Colony'
+      responses:
+        '200':
+          description: The updated colony.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Colony'
+  /colonies/{colonyId}/census:
+    parameters:
+      - name: colonyId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags: [colonies]
+      summary: Get the latest census of a colony.
+      operationId: getCensus
+      responses:
+        '200':
+          description: The census.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Census'
+components:
+  schemas:
+    Seal:
+      required: [id, name, species, status]
+      allOf:
+        - $ref: '#/components/schemas/NewSeal'
+        - type: object
+          properties:
+            id:
+              type: string
+              readOnly: true
+              example: seal-0042
+            status:
+              type: string
+              enum: [admitted, rehabilitating, ready, released]
+            admittedAt:
+              type: string
+              format: date-time
+              readOnly: true
+            photoUrl:
+              type: string
+              format: uri
+              readOnly: true
+    NewSeal:
+      type: object
+      required: [name, species]
+      properties:
+        name:
+          type: string
+          example: Pebble
+        species:
+          $ref: '#/components/schemas/Species'
+        sex:
+          type: string
+          enum: [female, male, unknown]
+        weightKg:
+          type: number
+          minimum: 0
+          example: 18.5
+        foundAt:
+          $ref: '#/components/schemas/Location'
+        notes:
+          type: string
+    Species:
+      type: string
+      enum: [harbour, grey, ringed, harp, hooded, bearded]
+      example: harbour
+    HealthCheck:
+      type: object
+      required: [checkedAt, weightKg]
+      properties:
+        checkedAt:
+          type: string
+          format: date-time
+        weightKg:
+          type: number
+          minimum: 0
+        temperatureC:
+          type: number
+        vet:
+          type: string
+        notes:
+          type: string
+    Sighting:
+      type: object
+      required: [seenAt, location]
+      properties:
+        id:
+          type: string
+          readOnly: true
+        seenAt:
+          type: string
+          format: date-time
+        location:
+          $ref: '#/components/schemas/Location'
+        species:
+          $ref: '#/components/schemas/Species'
+        count:
+          type: integer
+          minimum: 1
+          default: 1
+        injured:
+          type: boolean
+          description: Set this if the seal looks hurt, so a rescue team can be sent.
+    Location:
+      type: object
+      required: [latitude, longitude]
+      properties:
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+          example: 53.55
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+          example: 8.57
+        description:
+          type: string
+          example: Sandbank north of the harbour
+    Colony:
+      type: object
+      required: [id, name, location]
+      properties:
+        id:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          example: North Sands
+        location:
+          $ref: '#/components/schemas/Location'
+        species:
+          type: array
+          items:
+            $ref: '#/components/schemas/Species'
+    Census:
+      type: object
+      properties:
+        countedAt:
+          type: string
+          format: date
+        adults:
+          type: integer
+        pups:
+          type: integer
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+        field:
+          type: string
+  parameters:
+    SealId:
+      name: sealId
+      in: path
+      required: true
+      description: The seal's ID.
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      description: Maximum number of results.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    NotFound:
+      description: Not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: The request is invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  securitySchemes:
+    keeper_auth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://sanctuary.example.com/oauth/token
+          scopes:
+            seals:write: Admit and update seals
+            seals:admin: Remove seal records
+            sightings:admin: Moderate sightings
+            colonies:write: Update colonies
+    api_key:
+      type: apiKey
+      name: X-API-Key
+      in: header
+security:
+  - api_key: []
