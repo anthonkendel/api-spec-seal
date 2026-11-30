@@ -7,14 +7,13 @@
  * (workspace-only, no network) is enforced.
  */
 import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { $RefParser } from '@apidevtools/json-schema-ref-parser';
 import { openapi as officialSchemas } from '@apidevtools/openapi-schemas';
 import type { ErrorObject, ValidateFunction } from 'ajv';
 import Ajv2020 from 'ajv/dist/2020';
 import AjvDraft04 from 'ajv-draft-04';
-import { Document, isMap, isScalar, isSeq, LineCounter, parseDocument, type Node as YamlNode } from 'yaml';
+import { Document, isMap, isScalar, LineCounter, parseDocument, type Node as YamlNode } from 'yaml';
 import { describeVersion, detectSpec, type DetectedSpec } from './detect';
+import { bundleRefs } from './refBundler';
 import { semanticProblems } from './rules';
 import { escapePointer, HTTP_METHODS, isObj as isPlainObject, locatePointer, unescapePointer } from './sourceIndex';
 
@@ -100,45 +99,22 @@ export async function loadSpec(text: string, options: LoadOptions): Promise<Load
   const info = root.info;
   result.title = isPlainObject(info) && typeof info.title === 'string' ? info.title : undefined;
 
-  // 2. Bundle: inline external file $refs using our own, locked-down resolver.
-  const basePath = options.filePath ?? path.join(path.sep, 'untitled', 'openapi.yaml');
-  const dependencies = new Set<string>();
-  const refProblems: Problem[] = [];
-  let bundled: Record<string, unknown> = root;
-  try {
-    const parser = new $RefParser();
-    bundled = (await parser.bundle(basePath, structuredClone(root) as never, {
-      resolve: {
-        file: false,
-        http: false,
-        external: true,
-        localFiles: {
-          order: 1,
-          canRead: true,
-          read: async (file: { url: string }) => {
-            const target = toFsPath(file.url);
-            const denied = denyReason(target, options);
-            if (denied) {
-              refProblems.push({ message: denied, severity: 'warning', range: findRefRange(doc, file.url, basePath), source: 'refs' });
-              throw new Error(denied);
-            }
-            dependencies.add(target);
-            return options.readFile(target);
-          },
-        },
-      },
-      dereference: { circular: true },
-    } as never)) as unknown as Record<string, unknown>;
-  } catch (err) {
-    // Keep rendering the unbundled document; renderers will show the unresolved refs.
-    if (refProblems.length === 0) {
-      problems.push({ message: `Could not resolve $refs: ${errorMessage(err)}`, severity: 'warning', range: [0, 0], source: 'refs' });
-    }
-  }
+  // 2. Bundle: inline external file $refs. Only paths that pass denyReason are ever read.
+  const bundle = await bundleRefs(root, {
+    rootPath: options.filePath ?? path.join(path.sep, 'untitled', 'openapi.yaml'),
+    deny: (fsPath) => denyReason(fsPath, options),
+    readFile: options.readFile,
+  });
+  const refProblems = bundle.issues.map((issue): Problem => ({
+    message: issue.message,
+    severity: issue.severity,
+    range: locatePointer(doc, `${issue.at}/$ref`)?.valueRange ?? rangeForPointer(doc, issue.at),
+    source: 'refs',
+  }));
   problems.push(...dedupe(refProblems));
-  result.dependencies = [...dependencies];
-  result.spec = bundled;
-  result.operationCount = countOperations(bundled);
+  result.dependencies = bundle.dependencies;
+  result.spec = bundle.spec;
+  result.operationCount = countOperations(bundle.spec);
 
   // 3. Validate against the official JSON schema + semantic spec rules.
   if (options.validate) {
@@ -150,15 +126,9 @@ export async function loadSpec(text: string, options: LoadOptions): Promise<Load
         source: 'schema',
       });
     } else {
-      problems.push(...validate(bundled, result.detected, doc));
+      problems.push(...validate(bundle.spec, result.detected, doc));
     }
-    const semantic = semanticProblems(bundled, doc);
-    if (semantic.some((p) => p.message.startsWith('Unresolved $ref'))) {
-      // Our located error replaces the parser's generic one.
-      const generic = /missing \$ref pointer|could not resolve \$refs/i;
-      for (let i = problems.length - 1; i >= 0; i--) if (generic.test(problems[i].message)) problems.splice(i, 1);
-    }
-    problems.push(...semantic);
+    problems.push(...semanticProblems(bundle.spec, doc));
   }
 
   return result;
@@ -252,22 +222,6 @@ function denyReason(target: string, options: LoadOptions): string | undefined {
   return undefined;
 }
 
-function toFsPath(url: string): string {
-  if (/^https?:\/\//i.test(url)) {
-    // Never fetch over the network; surface a clear reason instead.
-    throw new Error(`Remote $ref blocked (network access is disabled): ${url}`);
-  }
-  if (url.startsWith('file://')) {
-    return fileURLToPath(url);
-  }
-  // json-schema-ref-parser hands us URL-encoded POSIX-style paths (also on Windows: "/C:/...").
-  let decoded = decodeURIComponent(url.split('#')[0]);
-  if (/^\/[a-zA-Z]:\//.test(decoded)) {
-    decoded = decoded.slice(1);
-  }
-  return path.normalize(decoded);
-}
-
 function detectFromObject(root: Record<string, unknown>): DetectedSpec | undefined {
   if (typeof root.openapi === 'string') return { kind: 'openapi', version: root.openapi };
   if (typeof root.swagger === 'string') return { kind: 'swagger', version: root.swagger };
@@ -314,32 +268,6 @@ function versionRange(doc: Document): [number, number] {
     if (r) return [r[0], r[1]];
   }
   return [0, 0];
-}
-
-/** Best effort: find the `$ref` scalar in the root doc that points at the given file. */
-function findRefRange(doc: Document, url: string, basePath: string): [number, number] {
-  const wanted = path.basename(decodeURIComponent(url.split('#')[0]));
-  let found: [number, number] | undefined;
-  const visit = (node: unknown): void => {
-    if (found) return;
-    if (isMap(node)) {
-      for (const pair of node.items) {
-        if (isScalar(pair.key) && pair.key.value === '$ref' && isScalar(pair.value) && typeof pair.value.value === 'string') {
-          const ref = pair.value.value.split('#')[0];
-          if (ref && (path.basename(ref) === wanted || path.resolve(path.dirname(basePath), ref) === url)) {
-            const r = pair.value.range;
-            if (r) found = [r[0], r[1]];
-            return;
-          }
-        }
-        visit(pair.value);
-      }
-    } else if (isSeq(node)) {
-      node.items.forEach(visit);
-    }
-  };
-  visit(doc.contents);
-  return found ?? [0, 0];
 }
 
 function dedupe(problems: Problem[]): Problem[] {

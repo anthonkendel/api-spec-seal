@@ -3,7 +3,7 @@
  * parameters, unresolved local $refs), with source locations, for every spec version.
  */
 import { isMap, isScalar, isSeq, type Document } from 'yaml';
-import { escapePointer as escape, HTTP_METHODS, isObj, unescapePointer, type Obj } from './sourceIndex';
+import { escapePointer as escape, HTTP_METHODS, isObj, resolvePointer, type Obj } from './sourceIndex';
 import { rangeForPointer, type Problem } from './specLoader';
 
 export function semanticProblems(spec: Obj, doc: Document): Problem[] {
@@ -13,7 +13,7 @@ export function semanticProblems(spec: Obj, doc: Document): Problem[] {
 
   const resolve = (value: unknown): unknown => {
     for (let i = 0; i < 20 && isObj(value) && typeof value.$ref === 'string' && value.$ref.startsWith('#'); i++) {
-      value = resolvePointer(spec, value.$ref);
+      value = resolveLocalRef(spec, value.$ref);
     }
     return value;
   };
@@ -66,7 +66,7 @@ export function semanticProblems(spec: Obj, doc: Document): Problem[] {
       for (const pair of node.items) {
         if (isScalar(pair.key) && pair.key.value === '$ref' && isScalar(pair.value) && typeof pair.value.value === 'string') {
           const ref = pair.value.value;
-          if (ref.startsWith('#') && resolvePointer(spec, ref) === undefined) {
+          if (ref.startsWith('#') && resolveLocalRef(spec, ref) === undefined) {
             const r = pair.value.range;
             problems.push({ message: `Unresolved $ref: ${ref}`, severity: 'error', range: r ? [r[0], r[1]] : [0, 0], source: 'refs' });
           }
@@ -95,15 +95,7 @@ function paramsOf(list: unknown, resolve: (v: unknown) => unknown): Map<string, 
   return out;
 }
 
-export function resolvePointer(root: unknown, ref: string): unknown {
-  const pointer = decodeURIComponent(ref.replace(/^#/, ''));
-  if (pointer === '' || pointer === '/') return root;
-  let node: unknown = root;
-  for (const raw of pointer.split('/').slice(1)) {
-    const key = unescapePointer(raw);
-    if (Array.isArray(node)) node = node[Number(key)];
-    else if (isObj(node)) node = Object.prototype.hasOwnProperty.call(node, key) ? node[key] : undefined;
-    else return undefined;
-  }
-  return node;
+/** Resolves a local `#/...` ref against the document. */
+function resolveLocalRef(root: unknown, ref: string): unknown {
+  return resolvePointer(root, decodeURIComponent(ref.replace(/^#/, '')));
 }

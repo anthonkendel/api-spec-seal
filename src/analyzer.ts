@@ -1,6 +1,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { detectSpec, SUPPORTED_LANGUAGE_IDS } from './detect';
+import { samePath } from './refBundler';
 import { loadSpec, MAX_REF_FILE_BYTES, type LoadResult } from './specLoader';
 
 /**
@@ -107,8 +108,4 @@ export function isRefPathAllowed(specUri: vscode.Uri, fsPath: string): boolean {
 function isInside(child: string, parent: string): boolean {
   const rel = path.relative(parent, child);
   return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
-}
-
-function samePath(a: string, b: string): boolean {
-  return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
 }

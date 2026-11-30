@@ -14,6 +14,19 @@ export const HTTP_METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 
 export type Obj = Record<string, unknown>;
 export const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 
+/** Follows a JSON pointer (`/a/b`, `~`-escaped, not URI-encoded) through plain JS data. */
+export function resolvePointer(root: unknown, pointer: string): unknown {
+  if (pointer === '' || pointer === '/') return root;
+  let node = root;
+  for (const raw of pointer.split('/').slice(1)) {
+    const key = unescapePointer(raw);
+    if (Array.isArray(node)) node = node[Number(key)];
+    else if (isObj(node) && Object.prototype.hasOwnProperty.call(node, key)) node = node[key];
+    else return undefined;
+  }
+  return node;
+}
+
 export function parseSource(text: string): Document {
   return parseDocument(text, { uniqueKeys: false, prettyErrors: false });
 }
