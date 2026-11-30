@@ -10,6 +10,7 @@
 - CI on Linux, Windows and macOS against the oldest and newest supported VS Code; Dependabot.
 - The package now includes the full license text of every bundled dependency (`dist/THIRD_PARTY_LICENSES.txt`), generated at build time.
 - Example specs are now original (Seal Sanctuary API) instead of the Swagger Petstore.
+- Validation calls Ajv with the official OpenAPI schemas directly instead of going through swagger-parser (3 fewer bundled packages). Errors inside shared definitions are reported once, where they are defined.
 
 ## 0.1.0
 

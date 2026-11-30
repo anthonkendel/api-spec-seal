@@ -1,6 +1,6 @@
 /**
- * Semantic checks that the JSON schema can't express. swagger-parser performs
- * these for Swagger 2.0 only, so we run them for OpenAPI 3.x ourselves.
+ * Semantic checks that the JSON schema can't express (duplicate operationIds, path
+ * parameters, unresolved local $refs), with source locations, for every spec version.
  */
 import { isMap, isScalar, isSeq, type Document } from 'yaml';
 import { escapePointer as escape, HTTP_METHODS, isObj, unescapePointer, type Obj } from './sourceIndex';

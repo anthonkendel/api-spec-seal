@@ -9,7 +9,10 @@
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { $RefParser } from '@apidevtools/json-schema-ref-parser';
-import SwaggerParser from '@apidevtools/swagger-parser';
+import { openapi as officialSchemas } from '@apidevtools/openapi-schemas';
+import type { ErrorObject, ValidateFunction } from 'ajv';
+import Ajv2020 from 'ajv/dist/2020';
+import AjvDraft04 from 'ajv-draft-04';
 import { Document, isMap, isScalar, isSeq, LineCounter, parseDocument, type Node as YamlNode } from 'yaml';
 import { describeVersion, detectSpec, type DetectedSpec } from './detect';
 import { semanticProblems } from './rules';
@@ -47,7 +50,7 @@ export interface LoadResult {
   dependencies: string[];
 }
 
-/** Versions swagger-parser can validate. Anything else is rendered but not schema-validated. */
+/** Versions with an official JSON schema. Anything else is rendered but not schema-validated. */
 const VALIDATABLE = /^(2\.0|3\.0\.[0-4]|3\.1\.[0-2])$/;
 const MAX_REPORTED_SCHEMA_ERRORS = 25;
 
@@ -147,7 +150,7 @@ export async function loadSpec(text: string, options: LoadOptions): Promise<Load
         source: 'schema',
       });
     } else {
-      problems.push(...(await validate(bundled, doc)));
+      problems.push(...validate(bundled, result.detected, doc));
     }
     const semantic = semanticProblems(bundled, doc);
     if (semantic.some((p) => p.message.startsWith('Unresolved $ref'))) {
@@ -161,54 +164,67 @@ export async function loadSpec(text: string, options: LoadOptions): Promise<Load
   return result;
 }
 
-async function validate(spec: Record<string, unknown>, doc: Document): Promise<Problem[]> {
+/** Validates against the official OpenAPI / Swagger JSON schema. */
+function validate(spec: Record<string, unknown>, detected: DetectedSpec, doc: Document): Problem[] {
+  let check: ValidateFunction;
   try {
-    // External refs are already inlined, so the validator never needs to touch disk or network.
-    await new SwaggerParser().validate(structuredClone(spec) as never, {
-      resolve: { file: false, http: false, external: false },
-      // Semantic rules are handled by ./rules for every version, with source locations.
-      validate: { schema: true, spec: false },
-    } as never);
-    return [];
+    check = schemaValidator(detected);
   } catch (err) {
-    const details = (err as { details?: Array<{ instancePath?: string; message?: string; params?: Record<string, unknown> }> }).details;
-    if (Array.isArray(details) && details.length > 0) {
-      return pickMostSpecific(details)
-        .slice(0, MAX_REPORTED_SCHEMA_ERRORS)
-        .map((d) => {
-          const pointer = d.instancePath ?? '';
-          const where = pointer ? unescapePointer(pointer) : '(root)';
-          const extra = d.params && typeof d.params.additionalProperty === 'string' ? `: "${d.params.additionalProperty}"` : '';
-          return {
-            message: `${where} ${d.message ?? 'is invalid'}${extra}`,
-            severity: 'error' as const,
-            range: rangeForPointer(doc, pointer, d.params?.additionalProperty as string | undefined),
-            source: 'schema' as const,
-          };
-        });
-    }
-    // Semantic (spec) validation errors and other failures: message only.
-    const message = errorMessage(err);
-    const pathMatch = /Validation failed\.\s*(\/[^\s]*)/.exec(message);
-    return message
-      .split('\n')
-      .map((m) => m.trim())
-      .filter(Boolean)
-      .slice(0, MAX_REPORTED_SCHEMA_ERRORS)
-      .map((m) => ({
-        message: m,
-        severity: 'error' as const,
-        range: pathMatch ? rangeForPointer(doc, pathMatch[1]) : [0, 0],
-        source: 'spec' as const,
-      }));
+    return [{ message: `Schema validation unavailable: ${errorMessage(err)}`, severity: 'info', range: versionRange(doc), source: 'schema' }];
   }
+  if (check(spec)) return [];
+  return pickMostSpecific(check.errors ?? [])
+    .slice(0, MAX_REPORTED_SCHEMA_ERRORS)
+    .map((e) => {
+      const pointer = e.instancePath ?? '';
+      const where = pointer ? unescapePointer(pointer) : '(root)';
+      const extraKey = typeof e.params?.additionalProperty === 'string' ? (e.params.additionalProperty as string) : undefined;
+      return {
+        message: `${where} ${e.message ?? 'is invalid'}${extraKey ? `: "${extraKey}"` : ''}`,
+        severity: 'error' as const,
+        range: rangeForPointer(doc, pointer, extraKey),
+        source: 'schema' as const,
+      };
+    });
+}
+
+const validators = new Map<string, ValidateFunction>();
+
+/** Compiled once per schema version: Swagger 2.0 and OpenAPI 3.0 use draft-04, 3.1 uses 2020-12. */
+function schemaValidator(detected: DetectedSpec): ValidateFunction {
+  const key = detected.kind === 'swagger' ? 'v2' : detected.version.startsWith('3.1') ? 'v31' : 'v3';
+  let check = validators.get(key);
+  if (!check) {
+    // Formats are not checked: `format` is open-ended in OpenAPI.
+    const options = { allErrors: true, strict: false, validateFormats: false };
+    check = key === 'v31' ? new Ajv2020(options).compile(openApi31Schema()) : new AjvDraft04(options).compile(key === 'v2' ? officialSchemas.v2 : officialSchemas.v3);
+    validators.set(key, check);
+  }
+  return check;
+}
+
+/**
+ * Ajv mishandles the `$dynamicRef` in the 3.1 schema (OAI/OpenAPI-Specification#2689,
+ * ajv-validator/ajv#1573), so point the schema slots at the plain schema definition instead
+ * (the same workaround swagger-parser uses).
+ */
+function openApi31Schema(): object {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const schema = structuredClone(officialSchemas.v31) as any;
+  const plain = schema.$defs.schema;
+  delete plain.$dynamicAnchor;
+  schema.$defs.components.properties.schemas.additionalProperties = plain;
+  schema.$defs.header.dependentSchemas.schema.properties.schema = plain;
+  schema.$defs['media-type'].properties.schema = plain;
+  schema.$defs.parameter.properties.schema = plain;
+  return schema;
 }
 
 /** AJV reports every failed branch of oneOf/anyOf; keep only the deepest error per location prefix. */
-function pickMostSpecific<T extends { instancePath?: string; message?: string }>(errors: T[]): T[] {
+function pickMostSpecific(errors: ErrorObject[]): ErrorObject[] {
   const seen = new Set<string>();
   const sorted = [...errors].sort((a, b) => (b.instancePath?.length ?? 0) - (a.instancePath?.length ?? 0));
-  const kept: T[] = [];
+  const kept: ErrorObject[] = [];
   for (const e of sorted) {
     const key = `${e.instancePath}|${e.message}`;
     if (seen.has(key)) continue;

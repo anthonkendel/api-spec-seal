@@ -77,6 +77,20 @@ test('invalid spec: reports schema and semantic errors with source locations', a
   assert.equal(text.slice(versionError.range![0], versionError.range![1]), 'info');
 });
 
+test('schema errors are found for Swagger 2.0, OpenAPI 3.0 and 3.1', async () => {
+  const cases: Array<[string, string]> = [
+    ['swagger: "2.0"\ninfo: {title: t}\npaths: {}\n', 'info'],
+    ['openapi: 3.0.3\ninfo: {title: t, version: "1"}\npaths: {}\ncomponents:\n  schemas:\n    A: {type: object, nullable: maybe}\n', 'nullable'],
+    ['openapi: 3.1.0\ninfo: {title: t, version: "1"}\npaths:\n  /a:\n    get:\n      responses:\n        "200": {content: {}}\n', '"200"'],
+  ];
+  for (const [text, at] of cases) {
+    const r = await loadSpec(text, options(path.join(examples, 'x.yaml')));
+    const errors = r.problems.filter((p) => p.source === 'schema');
+    assert.ok(errors.length > 0, `${text}: no schema errors`);
+    assert.equal(text.slice(errors[0].range![0], errors[0].range![1]), at, errors.map((e) => e.message).join(' | '));
+  }
+});
+
 test('semantic errors are reported once the schema is valid', async () => {
   const filePath = path.join(examples, 'invalid-spec.yaml');
   const text = readFileSync(filePath, 'utf8').replace('  title: Broken API', '  title: Broken API\n  version: 1.0.0');

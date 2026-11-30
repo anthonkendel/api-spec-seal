@@ -23,9 +23,9 @@ kept in the bundles (for Swagger UI also in `dist/vendor/swagger-ui/swagger-ui-b
 
 Parsing and validation: [yaml](https://github.com/eemeli/yaml) (ISC),
 [@apidevtools/json-schema-ref-parser](https://github.com/APIDevTools/json-schema-ref-parser),
-[@apidevtools/swagger-parser](https://github.com/APIDevTools/swagger-parser) and
-[ajv](https://github.com/ajv-validator/ajv) with their dependencies (MIT, and BSD-3-Clause for
-`fast-uri`). The exact list and versions are in `dist/THIRD_PARTY_LICENSES.txt`.
+[ajv](https://github.com/ajv-validator/ajv), [ajv-draft-04](https://github.com/ajv-validator/ajv-draft-04)
+and [@apidevtools/openapi-schemas](https://github.com/APIDevTools/openapi-schemas) with their
+dependencies (MIT, and BSD-3-Clause for `fast-uri`). The exact list and versions are in `dist/THIRD_PARTY_LICENSES.txt`.
 
 ## Examples
 
