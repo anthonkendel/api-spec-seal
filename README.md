@@ -55,7 +55,7 @@ the editor's right-click menu and in the Explorer's right-click menu.
 | YAML "billion laughs" | Alias expansion is capped. |
 | Untrusted workspaces | Restricted Mode always disables "Try it out" and external `$ref` resolution. |
 
-See `SECURITY.md` (shipped with the extension) for the full threat model and how to report issues.
+See [`SECURITY.md`](https://github.com/anthonkendel/api-spec-seal/blob/main/SECURITY.md) (also shipped with the extension) for the full threat model and how to report issues.
 
 ## Settings
 
@@ -116,7 +116,7 @@ updates weekly. Renderer upgrades follow the privacy checklist in `SECURITY.md`.
 
 ## Contributing
 
-Issues and pull requests are welcome. See `CONTRIBUTING.md` and the `CODE_OF_CONDUCT.md`.
+[Issues](https://github.com/anthonkendel/api-spec-seal/issues) and pull requests are welcome. See [`CONTRIBUTING.md`](https://github.com/anthonkendel/api-spec-seal/blob/main/CONTRIBUTING.md) and the [Code of Conduct](https://github.com/anthonkendel/api-spec-seal/blob/main/CODE_OF_CONDUCT.md).
 Please never paste a confidential spec into an issue.
 
 ## License

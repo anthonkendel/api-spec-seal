@@ -82,5 +82,5 @@ and check the Network tab. Every attempted external request appears as blocked b
 
 ## Reporting a vulnerability
 
-Please report security issues privately through the repository's security advisory feature
+Please report security issues privately through the repository's [security advisory feature](https://github.com/anthonkendel/api-spec-seal/security/advisories/new)
 instead of opening a public issue.

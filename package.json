@@ -6,6 +6,14 @@
   "publisher": "your-publisher-id",
   "license": "MIT",
   "author": "Anthon Holmquist",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/anthonkendel/api-spec-seal.git"
+  },
+  "bugs": {
+    "url": "https://github.com/anthonkendel/api-spec-seal/issues"
+  },
+  "homepage": "https://github.com/anthonkendel/api-spec-seal#readme",
   "icon": "media/icon.png",
   "galleryBanner": {
     "color": "#0b1120",
@@ -344,7 +352,7 @@
     "watch": "node scripts/build.mjs --watch",
     "typecheck": "tsc --noEmit -p .",
     "test": "node scripts/build.mjs --tests && node --test \"dist-test/*.test.cjs\"",
-    "package": "vsce package --no-dependencies --allow-missing-repository",
+    "package": "vsce package --no-dependencies",
     "test:integration": "node scripts/test-integration.mjs"
   },
   "dependencies": {

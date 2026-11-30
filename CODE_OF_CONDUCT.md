@@ -60,7 +60,7 @@ representative at an online or offline event.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement by
-[opening an issue](../../issues/new/choose) in this repository. If the report
+[opening an issue](https://github.com/anthonkendel/api-spec-seal/issues/new/choose) in this repository. If the report
 involves private information, open an issue asking the maintainer for a private
 channel without including the details.
 All complaints will be reviewed and investigated promptly and fairly.

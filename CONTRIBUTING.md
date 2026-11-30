@@ -76,7 +76,7 @@ renderer still draws, not that it still respects privacy.
 
 ## Reporting bugs and security issues
 
-- Bugs and feature requests: [open an issue](../../issues/new/choose).
+- Bugs and feature requests: [open an issue](https://github.com/anthonkendel/api-spec-seal/issues/new/choose).
 - Security vulnerabilities: report them privately, as described in `SECURITY.md`. Please
   don't open a public issue.
 
