@@ -1,6 +1,7 @@
 **
 !dist/extension.js
 !dist/extension.js.LEGAL.txt
+!dist/THIRD_PARTY_LICENSES.txt
 !dist/webview.js
 !dist/vendor/**
 !media/**

@@ -1,39 +1,32 @@
 # Third-party notices
 
-This extension bundles the following renderers. Their code is shipped unmodified under `dist/vendor/`.
+ApiSpecSeal is MIT licensed (see `LICENSE`). It bundles third-party open-source code.
 
-| Package | Version | License | Copyright |
-|---|---|---|---|
-| [@scalar/api-reference](https://github.com/scalar/scalar) | 1.85.0 | MIT | Scalar (see upstream LICENSE) |
-| [swagger-ui-dist](https://github.com/swagger-api/swagger-ui) | 5.36.0 | Apache-2.0 | Copyright 2020-2021 SmartBear Software Inc. |
-| [redoc](https://github.com/Redocly/redoc) | 3.2.0 | MIT | Copyright (c) 2015-present, Rebilly, Inc. |
+**The full license text of every bundled package is in `dist/THIRD_PARTY_LICENSES.txt`.**
+The build generates that file from what esbuild actually bundled, so it always matches
+the shipped code.
 
-It also bundles, in the extension host:
+## Renderers
 
-| Package | License |
-|---|---|
-| [yaml](https://github.com/eemeli/yaml) | ISC |
-| [@apidevtools/swagger-parser](https://github.com/APIDevTools/swagger-parser) | MIT |
-| [@apidevtools/json-schema-ref-parser](https://github.com/APIDevTools/json-schema-ref-parser) | MIT |
+Shipped unmodified under `dist/vendor/`, with their own license files next to them.
 
-The full license texts of Swagger UI and Redoc are in `dist/vendor/*/LICENSE`. The Swagger UI
-`NOTICE` file is in `dist/vendor/swagger-ui/NOTICE`.
+| Package | License | Copyright |
+|---|---|---|
+| [@scalar/api-reference](https://github.com/scalar/scalar) | MIT | Scalar |
+| [swagger-ui-dist](https://github.com/swagger-api/swagger-ui) | Apache-2.0 | SmartBear Software Inc. (see `dist/vendor/swagger-ui/NOTICE`) |
+| [redoc](https://github.com/Redocly/redoc) | MIT | Rebilly, Inc. |
 
-## MIT License (Scalar)
+Each renderer is a prebuilt bundle that includes its own dependencies; their notices are
+kept in the bundles (for Swagger UI also in `dist/vendor/swagger-ui/swagger-ui-bundle.js.LICENSE.txt`).
 
-Copyright (c) Scalar — full text: https://github.com/scalar/scalar/blob/main/LICENSE
+## Extension host
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
-associated documentation files (the "Software"), to deal in the Software without restriction,
-including without limitation the rights to use, copy, modify, merge, publish, distribute,
-sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Parsing and validation: [yaml](https://github.com/eemeli/yaml) (ISC),
+[@apidevtools/json-schema-ref-parser](https://github.com/APIDevTools/json-schema-ref-parser),
+[@apidevtools/swagger-parser](https://github.com/APIDevTools/swagger-parser) and
+[ajv](https://github.com/ajv-validator/ajv) with their dependencies (MIT, and BSD-3-Clause for
+`fast-uri`). The exact list and versions are in `dist/THIRD_PARTY_LICENSES.txt`.
 
-The above copyright notice and this permission notice shall be included in all copies or
-substantial portions of the Software.
+## Examples
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
-NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
-DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
-OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+The specs in `examples/` were written for this project and are covered by its MIT license.

@@ -1,7 +1,7 @@
 // Build script: bundles the extension host code, the webview script, and copies
 // the renderer bundles (with their licenses) into dist/vendor so everything is
 // served locally from the extension. No CDN is ever used.
-import { cpSync, mkdirSync, rmSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
@@ -38,6 +38,63 @@ function copyVendor() {
   writeFileSync(join(root, 'dist', 'vendor', 'redoc', 'redoc-global.js'), "import * as Redoc from './redoc.standalone.js';\nwindow.Redoc = Redoc;\n");
 }
 
+/**
+ * Writes dist/THIRD_PARTY_LICENSES.txt: the full license text of every npm package that
+ * esbuild actually bundled (taken from the metafiles, so the list can't drift), plus
+ * the vendored renderers.
+ */
+const MIT = (holder) => `MIT License
+
+Copyright (c) ${holder}
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`;
+
+/** Packages whose npm tarball has no license file: the text of their upstream LICENSE. */
+const MISSING_LICENSE_FILES = {
+  '@scalar/api-reference': MIT('Scalar (https://github.com/scalar/scalar)'),
+};
+
+function writeLicenses(metafiles) {
+  const packages = new Map();
+  for (const meta of metafiles) {
+    for (const input of Object.keys(meta.inputs)) {
+      const m = /(?:^|\/)node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(input);
+      if (m) packages.set(m[1], join(root, 'node_modules', m[1]));
+    }
+  }
+  for (const name of ['@scalar/api-reference', 'swagger-ui-dist', 'redoc']) packages.set(name, join(root, 'node_modules', name));
+  const sections = [...packages].sort(([a], [b]) => a.localeCompare(b)).map(([name, dir]) => {
+    const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+    const file = readdirSync(dir).find((f) => /^(licen[cs]e|copying)(\.(md|txt))?$/i.test(f));
+    const license = file ? readFileSync(join(dir, file), 'utf8').trim() : MISSING_LICENSE_FILES[name];
+    if (!license) throw new Error(`No license file found for bundled package ${name}; add it to MISSING_LICENSE_FILES.`);
+    const notice = readdirSync(dir).find((f) => /^notice(\.(md|txt))?$/i.test(f));
+    const text = license + (notice ? `\n\n${readFileSync(join(dir, notice), 'utf8').trim()}` : '');
+    return `${'-'.repeat(78)}\n${name}@${pkg.version} (${pkg.license})\n${'-'.repeat(78)}\n\n${text}\n`;
+  });
+  writeFileSync(
+    join(root, 'dist', 'THIRD_PARTY_LICENSES.txt'),
+    `ApiSpecSeal bundles the following third-party packages.\n\n${sections.join('\n')}`,
+  );
+  console.log(`  dist/THIRD_PARTY_LICENSES.txt (${packages.size} packages)`);
+}
+
 const common = { bundle: true, minify: production, sourcemap: !production, logLevel: 'info', legalComments: 'linked' };
 
 if (tests) {
@@ -54,6 +111,7 @@ if (tests) {
   if (watch) {
     for (const b of builds) await (await esbuild.context(b)).watch();
   } else {
-    await Promise.all(builds.map((b) => esbuild.build(b)));
+    const results = await Promise.all(builds.map((b) => esbuild.build({ ...b, metafile: true })));
+    writeLicenses(results.map((r) => r.metafile));
   }
 }
