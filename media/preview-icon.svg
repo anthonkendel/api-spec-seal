@@ -1,35 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="8 30 230 230">
-  <!-- Tab icon: the ApiSpecSeal artwork (media/icon.svg) cropped to the seal, without background. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="14 24 232 232">
+  <!-- Tab icon: the ApiSpecSeal artwork (media/icon.svg) without background or whiskers, which turn to noise at 16px. -->
   <defs>
-    <path id="seal" d="M44 204C52 176 84 138 112 118C126 108 132 80 146 70C160 61 178 61 190 69C198 74 204 78 213 80C223 82 228 92 221 99C215 104 205 106 199 109C204 134 208 164 198 190C190 210 172 220 150 220L80 220C66 220 54 216 44 210Z"/>
-    <clipPath id="sealClip"><use href="#seal"/></clipPath>
+    <!-- Head and neck; the neck runs past the bottom edge. Drawn in the original artwork's coordinates. -->
+    <path id="head" d="M136 180C136 130 138 112 142 98C144 72 164 56 188 56C206 56 216 66 220 76C226 78 234 82 238 88C242 96 236 104 228 104C220 106 212 106 206 108C200 112 198 118 200 126C204 136 210 150 216 180Z"/>
+    <clipPath id="in"><use href="#head"/></clipPath>
   </defs>
-
-  <!-- rear flippers -->
-  <path d="M50 206C38 194 22 190 12 194C20 200 28 208 42 214Z" fill="#64748b"/>
-  <path d="M50 210C38 214 24 222 18 230C30 230 42 224 54 216Z" fill="#64748b"/>
-
-  <!-- body and belly -->
-  <use href="#seal" fill="#94a3b8"/>
-  <path clip-path="url(#sealClip)" d="M201 108C192 140 188 172 178 196C175 202 171 206 166 208H236V100Z" fill="#e2e8f0"/>
-
-  <!-- front flipper -->
-  <path d="M166 164C178 180 194 198 216 208C208 218 182 218 166 208C154 198 154 178 166 164Z" fill="#64748b"/>
-
-  <!-- nose -->
-  <path d="M222 86c2 3 1 7-3 8-4 1-7-1-7-4 0-3 3-5 6-5 2 0 3 0 4 1z" fill="#0f172a"/>
-
-  <!-- incognito mask with ties -->
-  <path d="M144 84C134 82 124 78 114 71C114 78 118 84 126 88C132 90 138 90 144 89Z" fill="#0f172a"/>
-  <path d="M144 88C136 93 128 100 118 108C126 109 134 104 140 98C143 95 146 92 147 90Z" fill="#0f172a"/>
-  <path d="M142 80C156 72 182 70 200 78C204 80 204 86 200 89C192 94 182 95 174 92C168 90 164 90 158 93C152 96 146 96 140 92C136 88 137 83 142 80Z" fill="#0f172a"/>
-  <ellipse cx="178" cy="83" rx="8.5" ry="6" fill="#e2e8f0"/>
-  <circle cx="180" cy="83.5" r="4.2" fill="#0f172a"/>
-
-  <!-- the API spec ball, balanced on the nose -->
-  <circle cx="214" cy="58" r="23" fill="#10b981"/>
-  <g fill="none" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(-2 7)">
-    <path d="M209 38c-5 0-7 2-7 6v2c0 3-1 5-4 5 3 0 4 2 4 5v2c0 4 2 6 7 6"/>
-    <path d="M223 38c5 0 7 2 7 6v2c0 3 1 5 4 5-3 0-4 2-4 5v2c0 4-2 6-7 6"/>
+  <g>
+  <g transform="translate(128 118) scale(1.7) translate(-190 -80)">
+    <use href="#head" fill="#94a3b8"/>
+    <g clip-path="url(#in)">
+      <path d="M206 106C192 122 186 140 190 184H250V100Z" fill="#cbd5e1"/>
+      <path d="M136 82C158 72 180 67 198 67C212 67 222 71 229 77L227 85C219 85 215 88 212 93C206 99 192 99 184 94C172 89 156 93 138 101Z" fill="#0f172a"/>
+    </g>
+    <!-- mask knot -->
+    <path d="M142 84C137 79 131 76 123 76C126 80 126 85 123 89C131 89 137 89 142 90Z" fill="#0f172a"/>
+    <path d="M143 93C140 100 135 105 128 108C132 110 134 113 134 117C140 111 144 104 147 96Z" fill="#0f172a"/>
+    <ellipse cx="143" cy="90" rx="4" ry="5.5" fill="#0f172a"/>
+    <ellipse cx="198" cy="80" rx="8.5" ry="6.5" fill="#f1f5f9"/>
+    <circle cx="200.5" cy="80.5" r="4.5" fill="#0f172a"/>
+    <circle cx="202.3" cy="78.8" r="1.4" fill="#f1f5f9"/>
+    <ellipse cx="234" cy="90" rx="5" ry="4" fill="#0f172a"/>
+    <circle cx="226" cy="56" r="21" fill="#10b981"/>
+    <g fill="none" stroke="#f1f5f9" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(226 56) scale(0.9) translate(-216 -51)">
+      <path d="M209 38c-5 0-7 2-7 6v2c0 3-1 5-4 5 3 0 4 2 4 5v2c0 4 2 6 7 6"/>
+      <path d="M223 38c5 0 7 2 7 6v2c0 3 1 5 4 5-3 0-4 2-4 5v2c0 4-2 6-7 6"/>
+    </g>
+  </g>
   </g>
 </svg>
