@@ -74,6 +74,18 @@ Apache-2.0). The build lists every bundled package with its license in
 Follow the checklist in `SECURITY.md` ("Upgrading bundled renderers"). CI proves the
 renderer still draws, not that it still respects privacy.
 
+## Releasing (maintainers)
+
+1. Add a `## X.Y.Z (date)` section at the top of `CHANGELOG.md` and commit it.
+2. `npm version patch -m "chore(release): %s"` (or `minor`): bumps `package.json`,
+   commits and tags `vX.Y.Z`.
+3. `git push --follow-tags`.
+
+The `Release` workflow then tests and builds the `.vsix` and attaches it, with a SHA-256
+checksum and the changelog section, to a GitHub Release for the tag. It fails if the tag
+doesn't match `package.json`. Publishing is manual: download the `.vsix` from the release
+and upload it under **⋯ › Update** at https://marketplace.visualstudio.com/manage.
+
 ## Reporting bugs and security issues
 
 - Bugs and feature requests: [open an issue](https://github.com/anthonkendel/api-spec-seal/issues/new/choose).

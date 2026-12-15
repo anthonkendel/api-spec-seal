@@ -1,0 +1,82 @@
+name: Release
+
+# Builds the .vsix for a version tag and attaches it to a GitHub Release.
+# Publishing to the Marketplace stays manual: download the .vsix from the release and
+# upload it at https://marketplace.visualstudio.com/manage. Nothing here can publish.
+on:
+  push:
+    tags: ['v*']
+  # To (re)create the release for a tag that already exists, e.g. one pushed before
+  # this workflow existed.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag, e.g. v0.1.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and attach .vsix
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release and upload its files
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          # No dependency cache: a release is built from a clean npm ci.
+
+      - name: Check the tag matches package.json
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Tag $TAG is not vX.Y.Z"; exit 1; }
+          VERSION=$(node -p "require('./package.json').version")
+          [ "v$VERSION" = "$TAG" ] || { echo "::error::Tag $TAG does not match package.json version $VERSION"; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run package
+
+      - name: Write checksum and release notes
+        run: |
+          VSIX="api-spec-seal-$VERSION.vsix"
+          test -f "$VSIX" || { echo "::error::$VSIX was not built"; exit 1; }
+          sha256sum "$VSIX" > "$VSIX.sha256"
+          # This version's section of CHANGELOG.md, without its heading.
+          awk -v v="$VERSION" '
+            /^## / { if (found) exit; if ($2 == v) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "::error::No '## $VERSION' section in CHANGELOG.md"; exit 1; }
+          cat >> notes.md <<EOF
+
+          ### Install
+          Download \`$VSIX\` below, then in VS Code run **Extensions: Install from VSIX…**,
+          or install it from the [Marketplace](https://marketplace.visualstudio.com/items?itemName=anthonkendel.api-spec-seal).
+          EOF
+
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VSIX="api-spec-seal-$VERSION.vsix"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$VSIX" "$VSIX.sha256" --clobber
+            gh release edit "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" "$VSIX" "$VSIX.sha256" --verify-tag --title "ApiSpecSeal $VERSION" --notes-file notes.md
+          fi
