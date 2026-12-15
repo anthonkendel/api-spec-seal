@@ -3,7 +3,8 @@
   "displayName": "ApiSpecSeal: Private OpenAPI & Swagger Preview",
   "description": "Your API specs stay sealed. A fully offline preview for OpenAPI & Swagger with Scalar, Swagger UI and Redoc: no telemetry, no network, source navigation built in.",
   "version": "0.1.0",
-  "publisher": "your-publisher-id",
+  "publisher": "anthonkendel",
+  "preview": true,
   "license": "MIT",
   "author": "Anthon Holmquist",
   "repository": {
