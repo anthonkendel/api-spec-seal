@@ -101,8 +101,13 @@ export function activate(context: vscode.ExtensionContext): void {
     { dispose: () => timers.forEach((t) => clearTimeout(t)) },
   );
 
-  vscode.workspace.textDocuments.forEach((d) => Analyzer.isCandidate(d) && schedule(d));
-  onActiveEditor(vscode.window.activeTextEditor);
+  // Analyse open specs only after activate() returns: VS Code counts everything that runs
+  // before then as activation time, and at startup other extensions wait for it.
+  const startup = setTimeout(() => {
+    vscode.workspace.textDocuments.forEach((d) => Analyzer.isCandidate(d) && schedule(d));
+    onActiveEditor(vscode.window.activeTextEditor);
+  }, 0);
+  context.subscriptions.push({ dispose: () => clearTimeout(startup) });
 
   // -------------------------------------------------------------------------
   // Commands

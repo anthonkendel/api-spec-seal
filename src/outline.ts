@@ -53,6 +53,7 @@ export class OutlineProvider implements vscode.TreeDataProvider<OutlineNode>, vs
   private readonly parents = new WeakMap<OutlineNode, OutlineNode>();
   private refreshTimer: NodeJS.Timeout | undefined;
   private followTimer: NodeJS.Timeout | undefined;
+  private startupTimer: NodeJS.Timeout | undefined;
 
   constructor(private readonly navigator: Navigator) {
     this.view = vscode.window.createTreeView(OUTLINE_VIEW_ID, { treeDataProvider: this, showCollapseAll: true });
@@ -74,7 +75,10 @@ export class OutlineProvider implements vscode.TreeDataProvider<OutlineNode>, vs
         if (e.visible && editor && editor.document === this.document) this.scheduleFollow(editor);
       }),
     );
-    this.onActiveEditor(vscode.window.activeTextEditor);
+    // Build the first tree after activation, not during it (parsing a large spec takes a while).
+    this.startupTimer = setTimeout(() => {
+      if (!this.document) this.onActiveEditor(vscode.window.activeTextEditor);
+    }, 0);
   }
 
   /** Shows the outline for a document, e.g. when its preview becomes active. */
@@ -170,6 +174,7 @@ export class OutlineProvider implements vscode.TreeDataProvider<OutlineNode>, vs
   dispose(): void {
     clearTimeout(this.refreshTimer);
     clearTimeout(this.followTimer);
+    clearTimeout(this.startupTimer);
     this.disposables.forEach((d) => d.dispose());
   }
 }
