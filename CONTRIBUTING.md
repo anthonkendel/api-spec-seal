@@ -43,6 +43,7 @@ On Ubuntu 23.10+, a VS Code downloaded by the integration tests needs
 | `src/extension.ts` | Activation, commands, diagnostics, status bar |
 | `src/detect.ts` | Recognises OpenAPI/Swagger files by content |
 | `src/specLoader.ts`, `src/rules.ts` | Parsing and validation (no `vscode` import, unit-tested) |
+| `src/schemas/` | Schema validators, generated at build time from the official OpenAPI schemas |
 | `src/refBundler.ts` | Inlines multi-file `$ref`s; the only code that reads referenced files |
 | `src/analyzer.ts` | Cached analysis per document; the `$ref` file policy |
 | `src/sourceIndex.ts` | JSON pointers, outline tree, preview-click mapping (no `vscode` import) |

@@ -7,14 +7,12 @@
  * (workspace-only, no network) is enforced.
  */
 import * as path from 'node:path';
-import { openapi as officialSchemas } from '@apidevtools/openapi-schemas';
 import type { ErrorObject, ValidateFunction } from 'ajv';
-import Ajv2020 from 'ajv/dist/2020';
-import AjvDraft04 from 'ajv-draft-04';
 import { Document, isMap, isScalar, LineCounter, parseDocument, type Node as YamlNode } from 'yaml';
 import { describeVersion, detectSpec, type DetectedSpec } from './detect';
 import { bundleRefs } from './refBundler';
 import { semanticProblems } from './rules';
+import { schemaValidator } from './schemas';
 import { escapePointer, HTTP_METHODS, isObj as isPlainObject, locatePointer, unescapePointer } from './sourceIndex';
 
 export type Severity = 'error' | 'warning' | 'info';
@@ -138,7 +136,7 @@ export async function loadSpec(text: string, options: LoadOptions): Promise<Load
 function validate(spec: Record<string, unknown>, detected: DetectedSpec, doc: Document): Problem[] {
   let check: ValidateFunction;
   try {
-    check = schemaValidator(detected);
+    check = schemaValidator(detected.kind === 'swagger' ? 'v2' : detected.version.startsWith('3.1') ? 'v31' : 'v30');
   } catch (err) {
     return [{ message: `Schema validation unavailable: ${errorMessage(err)}`, severity: 'info', range: versionRange(doc), source: 'schema' }];
   }
@@ -156,38 +154,6 @@ function validate(spec: Record<string, unknown>, detected: DetectedSpec, doc: Do
         source: 'schema' as const,
       };
     });
-}
-
-const validators = new Map<string, ValidateFunction>();
-
-/** Compiled once per schema version: Swagger 2.0 and OpenAPI 3.0 use draft-04, 3.1 uses 2020-12. */
-function schemaValidator(detected: DetectedSpec): ValidateFunction {
-  const key = detected.kind === 'swagger' ? 'v2' : detected.version.startsWith('3.1') ? 'v31' : 'v3';
-  let check = validators.get(key);
-  if (!check) {
-    // Formats are not checked: `format` is open-ended in OpenAPI.
-    const options = { allErrors: true, strict: false, validateFormats: false };
-    check = key === 'v31' ? new Ajv2020(options).compile(openApi31Schema()) : new AjvDraft04(options).compile(key === 'v2' ? officialSchemas.v2 : officialSchemas.v3);
-    validators.set(key, check);
-  }
-  return check;
-}
-
-/**
- * Ajv mishandles the `$dynamicRef` in the 3.1 schema (OAI/OpenAPI-Specification#2689,
- * ajv-validator/ajv#1573), so point the schema slots at the plain schema definition instead
- * (the same workaround swagger-parser uses).
- */
-function openApi31Schema(): object {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const schema = structuredClone(officialSchemas.v31) as any;
-  const plain = schema.$defs.schema;
-  delete plain.$dynamicAnchor;
-  schema.$defs.components.properties.schemas.additionalProperties = plain;
-  schema.$defs.header.dependentSchemas.schema.properties.schema = plain;
-  schema.$defs['media-type'].properties.schema = plain;
-  schema.$defs.parameter.properties.schema = plain;
-  return schema;
 }
 
 /** AJV reports every failed branch of oneOf/anyOf; keep only the deepest error per location prefix. */

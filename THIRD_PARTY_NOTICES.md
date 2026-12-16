@@ -21,11 +21,12 @@ kept in the bundles (for Swagger UI also in `dist/vendor/swagger-ui/swagger-ui-b
 
 ## Extension host
 
-Parsing: [yaml](https://github.com/eemeli/yaml) (ISC). Validation:
-[ajv](https://github.com/ajv-validator/ajv) and its dependencies (MIT, and BSD-3-Clause for
-`fast-uri`), [ajv-draft-04](https://github.com/ajv-validator/ajv-draft-04) and the official
-OpenAPI schemas from [@apidevtools/openapi-schemas](https://github.com/APIDevTools/openapi-schemas)
-(MIT). The exact list and versions are in `dist/THIRD_PARTY_LICENSES.txt`.
+Parsing: [yaml](https://github.com/eemeli/yaml) (ISC). Validation: the official OpenAPI
+schemas from [@apidevtools/openapi-schemas](https://github.com/APIDevTools/openapi-schemas)
+(MIT), compiled at build time by [ajv](https://github.com/ajv-validator/ajv) and
+[ajv-draft-04](https://github.com/ajv-validator/ajv-draft-04) (MIT). The generated code uses
+Ajv's small runtime helpers and `fast-deep-equal` (MIT). The exact list and versions are in
+`dist/THIRD_PARTY_LICENSES.txt`.
 
 ## Examples
 
