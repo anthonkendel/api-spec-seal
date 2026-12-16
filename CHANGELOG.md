@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-12-16)
+
+- **Faster startup.** The open spec is now analysed right after the extension activates instead of during activation, so VS Code and other extensions no longer wait for it. With a large spec open, activation went from about 850 ms to 130 ms.
+- **Faster first validation.** The OpenAPI schemas are now compiled when the extension is built, not each time it starts: the first check of a spec is about 100 ms faster, and the extension no longer generates code at runtime.
+
 ## 0.1.0 (2026-12-15)
 
 First public preview. Expect rough edges, and please [report anything that breaks](https://github.com/anthonkendel/api-spec-seal/issues).
