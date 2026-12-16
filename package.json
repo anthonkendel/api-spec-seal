@@ -371,6 +371,6 @@
     "@vscode/vsce": "4.1.1",
     "ajv-draft-04": "1.0.0",
     "esbuild": "0.28.2",
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   }
 }
