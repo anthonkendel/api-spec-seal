@@ -45,9 +45,9 @@ On Linux without a display, run the integration tests under `xvfb-run -a`. On Ub
 - Logic without a `vscode` import (`specLoader`, `refBundler`, `rules`, `sourceIndex`,
   `detect`, `html`) is unit-tested in `test/*.test.ts`. Anything needing VS Code goes in
   `test/integration/index.ts`.
-- CI runs on Linux, Windows and macOS. Tests must not assume `/` path separators (use
-  `path.sep`, or normalise) or `\n` line endings: Git checks the examples out with CRLF
-  on Windows. To check locally, convert `examples/` to CRLF, run the tests, then
+- CI runs on Linux and Windows (not macOS: its runners were too often unavailable).
+  Tests must not assume `/` path separators (use `path.sep`, or normalise) or `\n` line
+  endings: Git checks the examples out with CRLF on Windows. To check locally, convert `examples/` to CRLF, run the tests, then
   `git checkout -- examples`.
 - Webview behaviour (rendering, preview → source double-clicks) is only proven by the
   integration tests or by running the extension (`F5`); unit tests can't see it.

@@ -57,7 +57,7 @@ On Ubuntu 23.10+, a VS Code downloaded by the integration tests needs
 - Add or update tests: unit tests for logic in `src/` that has no `vscode` import,
   integration tests for anything that needs VS Code.
 - Run `npm run typecheck && npm test && npm run test:integration` before pushing. CI runs
-  the same on Linux, Windows and macOS.
+  the same on Linux and Windows.
 - Add a line to the `Unreleased` section of `CHANGELOG.md` for user-visible changes.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages,
   for example `feat(outline): show callbacks` or `fix(preview): keep scroll position`.

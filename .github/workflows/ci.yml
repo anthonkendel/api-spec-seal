@@ -21,7 +21,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS behaves like Linux for plain Node code; it is covered by the integration job.
         os: [ubuntu-latest, windows-latest]
     steps:
       # Actions are pinned to commit SHAs so a moved tag can't inject code into CI.
@@ -49,7 +48,6 @@ jobs:
           - { os: ubuntu-latest, vscode: 1.100.0 }
           - { os: ubuntu-latest, vscode: stable }
           - { os: windows-latest, vscode: stable }
-          - { os: macos-latest, vscode: stable }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -110,7 +110,7 @@ Press `F5` in VS Code to launch an Extension Development Host.
 build needs either `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` or
 `VSCODE_NO_SANDBOX=1`.
 
-CI (`.github/workflows/ci.yml`) runs unit tests on Linux, Windows and macOS; integration tests
+CI (`.github/workflows/ci.yml`) runs unit tests on Linux and Windows; integration tests
 on the oldest and newest VS Code; and builds the `.vsix`. Dependabot proposes dependency
 updates weekly. Renderer upgrades follow the privacy checklist in `SECURITY.md`.
 
